@@ -51,6 +51,22 @@ eye on the database's disk usage as uploads grow.
 
 Downloads always go through the API, which checks access first.
 
+Every upload is checked before it is stored (`common/uploads.py`): programs,
+scripts and macro-enabled Office files are refused, a file's contents must match
+its extension (a `.pdf` must really be a PDF), and the stored type is worked out
+from the file itself rather than taken from the browser.
+
+Optional virus scanning: run a ClamAV daemon (for example the `clamav/clamav`
+image as a private service) and set on the API service:
+
+- `UPLOAD_SCANNER=clamav`
+- `CLAMAV_HOST` and `CLAMAV_PORT` (default `3310`)
+- optionally `CLAMAV_TIMEOUT_SECONDS` (default 30)
+
+While scanning is on, uploads are refused if the scanner can't be reached. Set
+`UPLOAD_SCAN_FAIL_OPEN=true` only if you'd rather accept unscanned files during
+a scanner outage.
+
 Other options, if the database ever grows too large:
 
 - an S3-compatible bucket: `MEDIA_STORAGE=s3` with `MEDIA_S3_BUCKET`,
@@ -98,6 +114,42 @@ docker compose --env-file .env.production -f compose.production.yaml exec backen
 3. In **Settings → Users & Memberships**, invite each real user and assign the least-privilege tenant role. The backend returns an acceptance link when requested.
 4. Send the acceptance link through your approved email channel. The recipient sets their own password at `/accept-invitation/{token}` and then signs in normally.
 5. Confirm onboarding readiness from the server-provided bootstrap response. Never mark onboarding complete client-side.
+
+## Scheduled jobs
+
+On Render these run as the cron services in `render.yaml`. When self-hosting
+with `compose.production.yaml`, schedule them yourself (for example with the
+host's cron and `docker compose exec api ...`):
+
+- hourly: `python manage.py send_approval_reminders`
+- daily: `python manage.py run_scheduled_reports` and
+  `python manage.py run_retention_rules` (applies each organisation's active
+  anonymising retention rules; people under a legal hold are skipped, and
+  assistant conversations older than `ASSISTANT_RETENTION_DAYS` are deleted)
+- every 5 minutes: `python manage.py deliver_webhooks`
+
+## AI assistant (optional)
+
+The "Ask ErgonX" assistant answers questions about a person's own leave, pay,
+approvals, colleagues and published policies, using Claude (Anthropic). It is
+off unless both of these are true:
+
+1. The server has `ANTHROPIC_API_KEY` set (on Render: the `ergonx-api` service).
+   Without it the assistant is hidden everywhere.
+2. An organisation administrator turns it on under Settings → Organisation →
+   AI assistant. Each organisation decides for itself.
+
+What it sends to Anthropic: the question, the conversation so far, and what
+its tools read for that person. Tools are read-only and apply the person's own
+permissions and data scope; Restricted documents, passwords, secrets, bank
+details and personal contact details are never sent. Each answer is recorded in
+the audit trail (tools used and token counts, never the text). Record Anthropic
+as a data processor in your privacy notice before turning it on.
+
+Settings: `ASSISTANT_MODEL` (default `claude-opus-5-5`), `ASSISTANT_EFFORT`
+(default `medium`), `ASSISTANT_DAILY_LIMIT` questions per person per day
+(default 40), `ASSISTANT_RETENTION_DAYS` (default 30). Answers can take up to a
+minute, so gunicorn runs with `--timeout 120` (`GUNICORN_TIMEOUT` on Render).
 
 ## Release checks
 

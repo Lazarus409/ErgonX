@@ -525,7 +525,7 @@ function EmployeePreview({ employee, employment, assignment, managerName, onClos
   const profileHref = `/hr/employees/${employee.id}`;
   const show = (section: PreviewTab) => tab === "overview" || tab === section;
   return (
-    <aside className="sticky top-[calc(var(--shell-topbar)+1rem)] hidden max-h-[calc(100vh-var(--shell-topbar)-2rem)] overflow-y-auto rounded-2xl border border-line bg-surface shadow-elevation-1 xl:block" aria-label={`${name} preview`}>
+    <aside className="sticky top-[calc(var(--shell-chrome)+1rem)] hidden max-h-[calc(100vh-var(--shell-chrome)-2rem)] overflow-y-auto rounded-2xl border border-line bg-surface shadow-elevation-1 xl:block" aria-label={`${name} preview`}>
       <div className="relative p-5 pb-0">
         {closable && <button type="button" onClick={onClose} className="absolute right-3 top-3 rounded-lg p-1.5 text-ink-muted hover:bg-surface-hover hover:text-ink-strong" aria-label="Close preview"><X className="h-5 w-5" /></button>}
         <div className="flex items-start gap-4 pr-6">

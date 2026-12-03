@@ -569,18 +569,36 @@ def sync_system_role_permissions():
     return {code: {key: sorted(values) for key, values in change.items()} for code, change in changes.items()}
 
 
-def default_landing(permission_codes):
+# Permissions that unlock at least one Insights section (apps/dashboards/insights.py);
+# mirrors INSIGHT_PERMISSIONS in the frontend navigation registry.
+INSIGHT_PERMISSIONS = frozenset({
+    "dashboard.executive.view",
+    "dashboard.hr.view",
+    "dashboard.payroll.view",
+    "dashboard.finance.view",
+    "dashboard.leave.view",
+    "dashboard.attendance.view",
+    "candidate.view",
+    "background_job.view",
+})
+
+
+def default_landing(permission_codes, scope="INSTITUTION"):
     """Where a member lands after sign-in (decision BQ-01).
 
     Executive dashboard for holders of ``dashboard.executive.view``; Insights
-    for anyone with an operational permission beyond plain self-service;
-    otherwise Employee Home (``/me``).
+    for institution-wide members who can open at least one Insights section;
+    Home for anyone else with work beyond plain self-service (department heads,
+    narrow custom roles), since Insights would refuse them; otherwise Employee
+    Home (``/me``).
     """
     codes = set(permission_codes)
     if "dashboard.executive.view" in codes:
         return "EXECUTIVE"
-    if codes - set(ROLE_PERMISSION_CODES["EMPLOYEE"]):
+    if scope == "INSTITUTION" and codes & INSIGHT_PERMISSIONS:
         return "INSIGHTS"
+    if codes - set(ROLE_PERMISSION_CODES["EMPLOYEE"]):
+        return "HOME"
     return "ME"
 
 
@@ -710,6 +728,9 @@ def set_module_enabled(*, module, institution, actor, is_enabled):
         if dependants:
             raise CodedValidationError(f"Disable {', '.join(names[code] for code in dependants)} first; it depends on {names[locked.module_code]}.", api_code="module_dependency")
     else:
+        from apps.institutions.plans import assert_module_in_plan
+
+        assert_module_in_plan(institution, locked.module_code)
         missing = [code for code in MODULE_DEPENDENCIES.get(locked.module_code, ()) if code not in enabled]
         if missing:
             raise CodedValidationError(f"Enable {', '.join(names[code] for code in missing)} first; {names[locked.module_code]} depends on it.", api_code="module_dependency")

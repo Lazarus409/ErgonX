@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from apps.institutions.views import CurrentInstitutionView, InstitutionDataExportView, InstitutionInvitationViewSet, InstitutionModuleViewSet, InstitutionOnboardingStepActionView, InstitutionOnboardingView, InstitutionSettingsView, LocaleCataloguesView, MembershipViewSet, MyMembershipsView, MyPreferencesView, PermissionCatalogView, RoleViewSet
+from apps.institutions.views import CurrentInstitutionView, InstitutionDataExportView, InstitutionInvitationViewSet, InstitutionModuleViewSet, InstitutionOnboardingStepActionView, InstitutionOnboardingView, InstitutionPlanView, InstitutionSettingsView, LocaleCataloguesView, MembershipViewSet, MyMembershipsView, MyPreferencesView, PermissionCatalogView, RoleViewSet
 
 router = DefaultRouter()
 router.register("roles", RoleViewSet, basename="role")
@@ -16,6 +16,7 @@ urlpatterns = [
     path("memberships/", MyMembershipsView.as_view(), name="memberships"),
     path("permissions/", PermissionCatalogView.as_view(), name="permission-catalog"),
     path("preferences/", MyPreferencesView.as_view(), name="my-preferences"),
+    path("plan/", InstitutionPlanView.as_view(), name="institution-plan"),
     path("settings/", InstitutionSettingsView.as_view(), name="institution-settings"),
     path("locale-catalogues/", LocaleCataloguesView.as_view(), name="locale-catalogues"),
     path("onboarding/", InstitutionOnboardingView.as_view(), name="institution-onboarding"),

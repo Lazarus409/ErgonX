@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { BarChart3, Banknote, CalendarDays, Calculator, CheckCircle2, Info, Layers3, Lock, Plane, ShoppingCart, UserRoundPlus, UsersRound, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { BarChart3, Banknote, CalendarDays, Calculator, ArrowUpRight, CheckCircle2, Info, Layers3, Lock, Plane, ShoppingCart, UserRoundPlus, UsersRound, type LucideIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -12,6 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { getApiErrorMessage, institutionsApi } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { moduleAccents, type ModuleAccent } from "@/lib/moduleTheme";
+import { planByCode } from "@/lib/plans";
 import { useApiResource } from "@/lib/useApiResource";
 import type { InstitutionModule } from "@/types/institutions";
 
@@ -68,6 +70,8 @@ export default function ModuleSettingsPage() {
             const foundation = module.can_disable === false;
             const blockedBy = (module.depends_on ?? []).filter((code) => !enabledCodes.has(code));
             const activeDependants = (module.required_by ?? []).filter((code) => enabledCodes.has(code));
+            const locked = module.in_plan === false;
+            const upgradeName = planByCode(module.upgrade_plan)?.name ?? "a larger plan";
             return (
               <article key={module.id} className={cx("flex flex-wrap items-center gap-4 rounded-xl border bg-surface p-4 shadow-elevation-1", module.is_enabled ? "border-line" : "border-dashed border-line-strong")}>
                 <span className={cx("flex h-11 w-11 shrink-0 items-center justify-center rounded-lg", moduleAccents[detail.accent].tile, !module.is_enabled && "opacity-60")} aria-hidden="true"><detail.icon className="h-5 w-5" /></span>
@@ -76,14 +80,18 @@ export default function ModuleSettingsPage() {
                   <p className="text-support text-ink-muted">{detail.description}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={module.is_enabled ? "brand" : "neutral"} dot size="sm">{module.is_enabled ? "Enabled" : "Disabled"}</Badge>
+                  {locked
+                    ? <Badge tone="violet" size="sm" icon={Lock}>{upgradeName} plan</Badge>
+                    : <Badge tone={module.is_enabled ? "brand" : "neutral"} dot size="sm">{module.is_enabled ? "Enabled" : "Disabled"}</Badge>}
                   {foundation
                     ? <Badge tone="neutral" size="sm" icon={Lock}>Foundation module</Badge>
                     : (module.depends_on ?? []).map((code) => <Badge key={code} tone={enabledCodes.has(code) ? "neutral" : "warning"} size="sm">Depends on {nameOf(code)}</Badge>)}
                   <Badge size="sm" tone={module.configuration_status === "READY" ? "success" : module.configuration_status === "IN_PROGRESS" ? "warning" : "neutral"}>Setup: {configurationLabel(module.configuration_status)}</Badge>
                 </div>
                 <div className="w-28 shrink-0 text-right">
-                  {foundation ? (
+                  {locked ? (
+                    <Link href="/settings/plan" className="inline-flex items-center gap-1 text-support font-semibold text-primary-ink hover:underline">Upgrade<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
+                  ) : foundation ? (
                     <span className="text-caption text-ink-muted">Always on</span>
                   ) : module.is_enabled ? (
                     <Button size="sm" variant="secondary" loading={updating === module.id} loadingLabel="Updating…" disabled={activeDependants.length > 0} title={activeDependants.length ? `Disable ${activeDependants.map(nameOf).join(", ")} first` : undefined} onClick={() => setConfirmDisable(module)}>Disable</Button>
@@ -110,6 +118,7 @@ export default function ModuleSettingsPage() {
               <li>Leave, Attendance, Payroll and Recruitment need Core HR.</li>
               <li>A disabled module disappears from navigation and its API refuses requests, whatever a role&apos;s permissions say.</li>
               <li>Disabling never deletes data; enabling the module again brings everything back.</li>
+              <li>Modules marked with a plan name need an upgrade before they can be enabled.</li>
             </ul>
           </section>
         </aside>

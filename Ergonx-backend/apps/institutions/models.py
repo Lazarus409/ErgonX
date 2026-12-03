@@ -35,6 +35,15 @@ class Institution(BaseModel):
         choices=(("1-50", "1–50 employees"), ("51-200", "51–200 employees"), ("201-1000", "201–1,000 employees"), ("1000+", "More than 1,000 employees")),
     )
     logo = models.CharField(max_length=500, blank=True)
+
+    class Plan(models.TextChoices):
+        STARTER = "STARTER", "Starter"
+        GROWTH = "GROWTH", "Growth"
+        ENTERPRISE = "ENTERPRISE", "Enterprise"
+
+    # Assigned by a platform administrator; gates modules and employee count (apps/institutions/plans.py).
+    plan = models.CharField(max_length=12, choices=Plan.choices, default=Plan.STARTER)
+    plan_updated_at = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
     # Set by a platform administrator; an inactive institution refuses all tenant requests.
     suspended_at = models.DateTimeField(null=True, blank=True)

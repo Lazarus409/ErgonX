@@ -260,7 +260,7 @@ export default function ApplicationWizard({ initialJob }: { initialJob?: string 
         </section>
       </div>
 
-      <aside className="space-y-4 xl:sticky xl:top-[calc(var(--shell-topbar)+1.5rem)]">
+      <aside className="space-y-4 xl:sticky xl:top-[calc(var(--shell-chrome)+1.5rem)]">
         <section className="rounded-2xl border border-line bg-surface p-5 shadow-elevation-1">
           <div className="flex items-center justify-between"><h2 className="text-heading font-bold text-headline">Role summary</h2>{job && <button type="button" onClick={() => setChangingJob((current) => !current)} className="text-sm font-semibold text-primary-ink hover:underline">{changingJob ? "Done" : "Edit"}</button>}</div>
           {(changingJob || !job) && (

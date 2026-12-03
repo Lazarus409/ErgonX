@@ -28,6 +28,8 @@ export interface SessionInstitution {
    * `@/types/institutions` rather than a direct `includes`.
    */
   enabledModules: string[];
+  /** Plan code (STARTER, GROWTH, ENTERPRISE); absent from older backends. */
+  plan?: string;
 }
 
 export interface SessionUser {

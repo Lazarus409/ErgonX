@@ -17,6 +17,7 @@ import { platformApi } from "@/lib/api";
 import type { PlatformInstitution } from "@/lib/api/platform";
 import { DEFAULT_PAGE_SIZE } from "@/types/api";
 import { useApiResource } from "@/lib/useApiResource";
+import { planByCode, planRank } from "@/lib/plans";
 
 type StatusFilter = "" | "active" | "suspended";
 
@@ -162,6 +163,7 @@ export default function PlatformOrganizationsPage() {
               ? <span className="min-w-0"><span className="block truncate text-ink-strong">{institution.primary_admin.name}</span><span className="block truncate text-caption text-ink-muted">{institution.primary_admin.email}</span></span>
               : <span className="text-ink-subtle">No active admin</span>,
           },
+          { key: "plan", header: "Plan", hideBelow: "md", sortValue: (institution) => planRank(institution.plan), cell: (institution) => <Badge size="sm" tone={institution.plan === "ENTERPRISE" ? "violet" : institution.plan === "GROWTH" ? "brand" : "neutral"}>{planByCode(institution.plan)?.name ?? institution.plan}</Badge> },
           { key: "members", header: "Users", numeric: true, sortValue: (institution) => institution.member_count, cell: (institution) => institution.member_count.toLocaleString("en-GB") },
           { key: "employees", header: "Employees", numeric: true, hideBelow: "sm", sortValue: (institution) => institution.employee_count, cell: (institution) => institution.employee_count.toLocaleString("en-GB") },
           { key: "onboarding", header: "Setup", hideBelow: "lg", cell: (institution) => <Badge size="sm" tone={onboardingTone[institution.onboarding_status] ?? "neutral"}>{onboardingLabel[institution.onboarding_status] ?? institution.onboarding_status}</Badge> },

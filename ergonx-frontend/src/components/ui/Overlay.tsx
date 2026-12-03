@@ -74,11 +74,13 @@ export interface DialogProps {
   /** Prevent closing via backdrop/Escape (e.g. while saving). */
   dismissible?: boolean;
   icon?: ReactNode;
+  /** "showcase": a large centred title and lead line, for public marketing forms. */
+  heading?: "default" | "showcase";
 }
 
 const dialogSizes = { sm: "max-w-md", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl" };
 
-export function Dialog({ open, onClose, title, description, children, footer, size = "md", dismissible = true, icon }: DialogProps) {
+export function Dialog({ open, onClose, title, description, children, footer, size = "md", dismissible = true, icon, heading = "default" }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -98,14 +100,14 @@ export function Dialog({ open, onClose, title, description, children, footer, si
           tabIndex={-1}
           className={cx("relative flex max-h-[92vh] w-full animate-slide-up flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-overlay outline-none sm:rounded-3xl", dialogSizes[size])}
         >
-          <div className="flex items-start gap-4 px-6 pb-2 pt-6">
+          <div className={cx("flex items-start gap-4 px-6 pb-2 pt-6", heading === "showcase" && "relative justify-center px-12 pb-4 pt-9 text-center sm:px-14")}>
             {icon}
             <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="text-heading font-bold text-headline">{title}</h2>
-              {description && <p id={descriptionId} className="mt-1 text-support text-ink-muted">{description}</p>}
+              <h2 id={titleId} className={heading === "showcase" ? "text-balance text-[1.875rem] font-bold leading-[1.1] tracking-[-0.03em] text-headline sm:text-[2.375rem]" : "text-heading font-bold text-headline"}>{title}</h2>
+              {description && <p id={descriptionId} className={heading === "showcase" ? "mt-3 text-base text-ink-strong" : "mt-1 text-support text-ink-muted"}>{description}</p>}
             </div>
             {dismissible && (
-              <button type="button" onClick={onClose} aria-label="Close dialog" className="-mr-2 -mt-1 rounded-xl p-2 text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink-strong">
+              <button type="button" onClick={onClose} aria-label="Close dialog" className={cx("rounded-xl p-2 text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink-strong", heading === "showcase" ? "absolute right-4 top-4" : "-mr-2 -mt-1")}>
                 <X className="h-5 w-5" />
               </button>
             )}

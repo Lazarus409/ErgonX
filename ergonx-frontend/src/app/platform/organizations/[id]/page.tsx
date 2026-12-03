@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Ban, Building2, Download, History, KeyRound, LayoutGrid, LogOut, MailCheck, PlayCircle, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowLeft, Ban, Building2, Download, Gem, History, KeyRound, LayoutGrid, LogOut, MailCheck, PlayCircle, ShieldCheck, UsersRound } from "lucide-react";
 import { saveBlob } from "@/lib/api/policies";
 import { useParams } from "next/navigation";
 import { useCallback, useState } from "react";
@@ -20,6 +20,8 @@ import LoadingState from "@/components/ui/LoadingState";
 import { Dialog } from "@/components/ui/Overlay";
 import { getApiErrorMessage, platformApi } from "@/lib/api";
 import { auditActionLabel, type PlatformInstitutionDetail } from "@/lib/api/platform";
+import { MODULE_LABELS, PLANS, planByCode, planRank } from "@/lib/plans";
+import { cx } from "@/lib/cx";
 import { useApiResource } from "@/lib/useApiResource";
 
 type Administrator = PlatformInstitutionDetail["administrators"][number];
@@ -38,6 +40,7 @@ export default function PlatformOrganizationDetailPage() {
   const [signOutReason, setSignOutReason] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [planChoice, setPlanChoice] = useState<string | null>(null);
 
   const data = updated?.id === loaded?.id && updated ? updated : loaded;
 
@@ -77,6 +80,17 @@ export default function PlatformOrganizationDetailPage() {
     } catch (caught) { setActionError(getApiErrorMessage(caught)); }
     finally { setBusy(false); }
   };
+  const changePlan = async () => {
+    if (!planChoice) return;
+    setBusy(true); setActionError(null);
+    try {
+      const result = await platformApi.changeInstitutionPlan(id, planChoice);
+      setUpdated(result);
+      setNotice(`${result.name} is now on the ${planByCode(planChoice)?.name ?? planChoice} plan.`);
+      setPlanChoice(null);
+    } catch (caught) { setActionError(getApiErrorMessage(caught)); }
+    finally { setBusy(false); }
+  };
   const exportData = async () => {
     setExporting(true); setActionError(null);
     try { await saveBlob(await platformApi.exportInstitution(id), `ergonx-${(loaded?.code ?? "organisation").toLowerCase()}-export.zip`); }
@@ -88,6 +102,10 @@ export default function PlatformOrganizationDetailPage() {
 
   const enabledModules = data.modules.filter((module) => module.enabled);
   const members = data.members_by_status;
+  const pendingPlan = data.pending_plan_request ? planByCode(data.pending_plan_request.plan) : undefined;
+  const chosen = planByCode(planChoice);
+  const downgradeLoses = chosen ? enabledModules.filter((module) => !chosen.modules.includes(module.code)) : [];
+  const chosenTooSmall = chosen?.maxEmployees != null && data.plan_summary.employee_count > chosen.maxEmployees;
 
   return (
     <>
@@ -125,6 +143,41 @@ export default function PlatformOrganizationDetailPage() {
         <StatTile label="Setup" value={onboardingLabel[data.onboarding_status] ?? data.onboarding_status} icon={LayoutGrid} tone="amber" />
         <StatTile label="Last sign-in" value={formatRelative(data.last_sign_in_at)} icon={History} tone="emerald" />
       </section>
+
+      {pendingPlan && data.pending_plan_request && (
+        <Alert tone="info" title={`Asked for the ${pendingPlan.name} plan`}>
+          <p>Requested {formatDateTime(data.pending_plan_request.requested_at)}. Choose {pendingPlan.name} below once it is agreed.</p>
+        </Alert>
+      )}
+
+      <PlatformCard eyebrow="Billing" title="Plan" icon={Gem} description={`${data.plan_summary.employee_count} of ${data.plan_summary.max_employees ?? "unlimited"} employee seats used.`}>
+        <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Plan">
+          {PLANS.map((plan) => {
+            const current = plan.code === data.plan;
+            return (
+              <button
+                key={plan.code}
+                type="button"
+                role="radio"
+                aria-checked={current}
+                disabled={current || busy}
+                onClick={() => { setActionError(null); setPlanChoice(plan.code); }}
+                className={cx(
+                  "rounded-xl border p-4 text-left transition-colors",
+                  current ? "border-primary bg-primary-soft" : "border-line hover:border-primary/50 hover:bg-surface-hover",
+                  pendingPlan?.code === plan.code && !current && "border-info",
+                )}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-ink-strong">{plan.name}</span>
+                  {current ? <Badge size="sm" tone="brand">Current</Badge> : pendingPlan?.code === plan.code ? <Badge size="sm" tone="info">Requested</Badge> : null}
+                </span>
+                <span className="mt-1 block text-caption text-ink-muted">{plan.maxEmployees === null ? "Unlimited employees" : `Up to ${plan.maxEmployees} employees`} · {plan.modules.length} modules</span>
+              </button>
+            );
+          })}
+        </div>
+      </PlatformCard>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <PlatformCard eyebrow="Profile" title="Organization details" icon={Building2}>
@@ -229,6 +282,25 @@ export default function PlatformOrganizationDetailPage() {
           <Textarea required rows={3} value={signOutReason} onChange={(event) => setSignOutReason(event.target.value)} placeholder="e.g. Suspected leak of an administrator password" maxLength={1000} />
         </Field>
       </Dialog>
+
+      <ConfirmDialog
+        open={chosen !== undefined}
+        loading={busy}
+        tone={downgradeLoses.length || chosenTooSmall ? "warning" : "neutral"}
+        title={`Move ${data.name} to ${chosen?.name ?? ""}?`}
+        description={
+          planRank(planChoice) > planRank(data.plan)
+            ? `The ${chosen?.name ?? ""} modules become available for the organization to switch on.`
+            : "The organization keeps its data, but loses what the smaller plan does not include."
+        }
+        consequence={[
+          downgradeLoses.length ? `Switched off now: ${downgradeLoses.map((module) => MODULE_LABELS[module.code] ?? module.name).join(", ")}.` : "",
+          chosenTooSmall ? `They have ${data.plan_summary.employee_count} employees, over this plan's ${chosen?.maxEmployees}; existing employees stay, but no more can be added.` : "",
+        ].filter(Boolean).join(" ") || undefined}
+        confirmLabel="Change plan"
+        onConfirm={() => void changePlan()}
+        onCancel={() => setPlanChoice(null)}
+      />
 
       <ConfirmDialog
         open={reactivating}

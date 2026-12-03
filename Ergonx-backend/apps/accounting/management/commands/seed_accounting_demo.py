@@ -211,6 +211,7 @@ class Command(BaseCommand):
         institution, _ = Institution.objects.update_or_create(
             code=DEMO_INSTITUTION_CODE,
             defaults={
+                "plan": "ENTERPRISE",
                 "name": "ErgonX Accounting Core Demo",
                 "email": "demo.accounting@ergonx.local",
                 "country_code": "GH",

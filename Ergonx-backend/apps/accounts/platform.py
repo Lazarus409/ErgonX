@@ -26,6 +26,8 @@ from apps.audit.serializers import safe_metadata
 from apps.audit.services import record_audit_event
 from apps.employees.models import Employee
 from apps.institutions.models import Institution, InstitutionMembership, InstitutionModule
+from apps.institutions.plans import change_plan, plan_catalogue, plan_summary
+from apps.institutions.views import InstitutionPlanView
 
 PLATFORM_ACTION_PREFIX = "platform."
 
@@ -110,7 +112,7 @@ class PlatformInstitutionSerializer(serializers.ModelSerializer):
         fields = (
             "id", "name", "code", "institution_type", "country_code", "email", "is_active",
             "suspended_at", "created_at", "member_count", "employee_count", "last_sign_in_at",
-            "onboarding_status", "primary_admin",
+            "onboarding_status", "primary_admin", "plan", "plan_updated_at",
         )
         read_only_fields = fields
 
@@ -197,6 +199,9 @@ class PlatformInstitutionDetailView(APIView):
             "timezone": institution.timezone,
             "default_currency": institution.default_currency,
             "suspension_reason": institution.suspension_reason,
+            "plan_summary": plan_summary(institution),
+            "plan_catalogue": plan_catalogue(),
+            "pending_plan_request": InstitutionPlanView._pending_request(institution),
             "modules": [
                 {"code": code, "name": label, "enabled": code in enabled}
                 for code, label in InstitutionModule.ModuleCode.choices
@@ -267,6 +272,35 @@ class PlatformInstitutionStatusView(APIView):
             institution=institution,
             entity=institution,
             metadata=metadata,
+        )
+        refreshed = _annotated_institutions().get(pk=institution.pk)
+        return Response(PlatformInstitutionDetailView.detail_payload(refreshed))
+
+
+class InstitutionPlanChangeSerializer(serializers.Serializer):
+    plan = serializers.ChoiceField(choices=Institution.Plan.choices)
+
+
+class PlatformInstitutionPlanView(APIView):
+    """Assign a plan. A downgrade switches off modules the new plan does not include."""
+
+    permission_classes = PLATFORM_PERMISSIONS
+
+    @extend_schema(request=InstitutionPlanChangeSerializer, responses={200: OpenApiTypes.OBJECT})
+    @transaction.atomic
+    def post(self, request, pk):
+        institution = Institution.objects.filter(pk=pk).first()
+        if institution is None:
+            return Response({"detail": "Organization not found."}, status=404)
+        serializer = InstitutionPlanChangeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        plan = serializer.validated_data["plan"]
+        if plan == institution.plan:
+            return Response({"detail": "The organization is already on this plan."}, status=409)
+        institution, previous, disabled = change_plan(institution=institution, plan=plan)
+        record_platform_event(
+            actor=request.user, action="institution.plan_changed", institution=institution, entity=institution,
+            metadata={"from": previous, "to": plan, "modules_disabled": disabled},
         )
         refreshed = _annotated_institutions().get(pk=institution.pk)
         return Response(PlatformInstitutionDetailView.detail_payload(refreshed))

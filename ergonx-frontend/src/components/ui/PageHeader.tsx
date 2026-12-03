@@ -47,7 +47,7 @@ export default function PageHeader({ title, description, actions, breadcrumbs, b
             </ol>
           </nav>
         )}
-        <h1 className="text-balance text-[1.75rem] font-bold leading-9 tracking-tight text-headline sm:text-title">{title}</h1>
+        <h1 className="text-balance text-[1.75rem] font-bold leading-9 tracking-tight text-headline sm:text-title sm:leading-10">{title}</h1>
         {description && <p className="mt-1.5 max-w-3xl text-[0.9375rem] leading-6 text-heading-support sm:text-[1.0625rem]">{description}</p>}
         {meta && <div className="mt-3 flex flex-wrap items-center gap-2">{meta}</div>}
       </div>

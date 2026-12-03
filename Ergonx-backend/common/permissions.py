@@ -69,6 +69,13 @@ class TenantRBACPermission(BasePermission):
             return False
 
         required_module = getattr(view, "required_module", None)
+        if required_module:
+            from apps.institutions.plans import module_in_plan
+
+            if not module_in_plan(institution, required_module):
+                raise PermissionDenied(
+                    f"The {required_module} module is not included in your plan.", code="plan_upgrade_required"
+                )
         if required_module and not institution.modules.filter(
             module_code=required_module, is_enabled=True
         ).exists():

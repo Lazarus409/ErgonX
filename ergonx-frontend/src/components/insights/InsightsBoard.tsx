@@ -150,7 +150,7 @@ export default function InsightsBoard({ variant = "insights" }: { variant?: "ins
     <div className="space-y-5">
       <header className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)_auto] lg:items-start">
         <div className="min-w-0">
-          <h1 className="text-[1.75rem] font-bold leading-9 tracking-tight text-headline sm:text-title">{executive ? `${data?.executive_title ?? "Executive"} Dashboard` : "Insights"}</h1>
+          <h1 className="text-[1.75rem] font-bold leading-9 tracking-tight text-headline sm:text-title">{executive ? "Executive Dashboard" : "Insights"}</h1>
         </div>
         {executive ? (
           <ScopeNote title="Organization-wide view" icon={Landmark} solidIcon />
@@ -187,7 +187,7 @@ export default function InsightsBoard({ variant = "insights" }: { variant?: "ins
         ) : <InsightKpiCard label="Operational alerts" icon={AlertTriangle} accent="audit" loading={initial} denied={data && !data.kpis.alerts ? "You don't have access to operational alerts data." : null} value={data?.kpis.alerts ? formatNumber(data.kpis.alerts.value) : undefined} detail={data?.kpis.alerts ? (data.kpis.alerts.breakdown.filter((item) => item.count).map((item) => `${item.count} ${item.label.toLowerCase()}`).join(" · ") || "No failed jobs or open exceptions") : undefined} />}
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <ChartCard title="Employee demographics" icon={Users} accent="hr" loading={initial} actions={asOf && <span className="text-caption text-ink-muted">{asOf}</span>} empty={!workforce || !workforce.total_employees} emptyTitle={workforce ? "No employees yet" : "No workforce data available"} emptyDescription={workforce ? "Active employees will appear here." : "Workforce data is not available for your access level."} data={{ columns: ["Group", "Employees", "Share"], rows: demographicRows.map((row) => [row.label, row.count, percent(row.percent)]) }}>
           <Tabs label="Demographic" value={demographic} onChange={(value) => setDemographic(value as DemographicTab)} items={[{ value: "gender", label: "Gender" }, { value: "age_range", label: "Age range" }, { value: "employment_status", label: "Employment status" }]} className="mb-3" />
           <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,13rem)_1fr]">

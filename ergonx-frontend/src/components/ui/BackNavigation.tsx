@@ -25,6 +25,7 @@ export default function BackNavigation({ fallback, label = "Back", className }: 
   return (
     <button
       type="button"
+      data-back-nav
       onClick={goBack}
       className={cx("group inline-flex h-8 items-center gap-1.5 rounded-lg pl-1.5 pr-2.5 text-support font-semibold text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink-strong", className)}
     >

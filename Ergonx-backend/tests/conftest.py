@@ -24,6 +24,8 @@ def institution_factory(db):
         return Institution.objects.create(
             name=kwargs.pop("name", f"Institution {number}"),
             code=kwargs.pop("code", f"INST{number}"),
+            # Tests exercise features, not plans; plan rules have their own tests.
+            plan=kwargs.pop("plan", Institution.Plan.ENTERPRISE),
             **kwargs,
         )
 

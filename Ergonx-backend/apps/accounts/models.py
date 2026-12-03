@@ -138,6 +138,57 @@ class InstitutionAccessRequest(BaseModel):
         return f"Access request from {self.institution_name} ({self.email})"
 
 
+class DemoRequest(BaseModel):
+    """A public request to be shown ErgonX, from the landing page's Request demo form.
+
+    Separate from an access request: asking for a demo creates no invitation.
+    A platform administrator follows up and records whether they made contact.
+    """
+
+    class Status(models.TextChoices):
+        NEW = "NEW", "New"
+        CONTACTED = "CONTACTED", "Contacted"
+        CLOSED = "CLOSED", "Closed"
+
+    class EmployeeCount(models.TextChoices):
+        UP_TO_24 = "1-24", "1–24"
+        UP_TO_75 = "25-75", "25–75"
+        UP_TO_150 = "76-150", "76–150"
+        UP_TO_300 = "151-300", "151–300"
+        UP_TO_500 = "301-500", "301–500"
+        OVER_500 = "501+", "501+"
+
+    class Interest(models.TextChoices):
+        PEOPLE = "PEOPLE", "People & HR records"
+        LEAVE_ATTENDANCE = "LEAVE_ATTENDANCE", "Leave & attendance"
+        PAYROLL = "PAYROLL", "Payroll"
+        ACCOUNTING = "ACCOUNTING", "Accounting"
+        PROCUREMENT = "PROCUREMENT", "Procurement"
+        RECRUITMENT = "RECRUITMENT", "Recruitment"
+        PERFORMANCE = "PERFORMANCE", "Performance & training"
+        ASSISTANT = "ASSISTANT", "Ask ErgonX"
+
+    first_name = models.CharField(max_length=80)
+    last_name = models.CharField(max_length=80)
+    email = models.EmailField()
+    job_title = models.CharField(max_length=120)
+    organization_name = models.CharField(max_length=200)
+    phone = models.CharField(max_length=40)
+    employee_count = models.CharField(max_length=10, choices=EmployeeCount.choices)
+    country_code = models.CharField(max_length=2, default="GH")
+    interests = models.JSONField(default=list, blank=True)
+    message = models.TextField(blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.NEW)
+    handled_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="handled_demo_requests")
+    handled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=("status", "created_at")), models.Index(fields=("email", "status"))]
+
+    def __str__(self):
+        return f"Demo request from {self.organization_name} ({self.email})"
+
+
 class AuthAttempt(BaseModel):
     """One sign-in attempt, kept for a day to drive account lockout and IP limits.
 

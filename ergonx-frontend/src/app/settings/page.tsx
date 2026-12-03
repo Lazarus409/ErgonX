@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Building2, BriefcaseBusiness, CalendarDays, Clock3, GitPullRequest, KeyRound, type LucideIcon, Puzzle, ShieldCheck, SlidersHorizontal, UserRound, Plug, CalendarPlus } from "lucide-react";
+import { Bell, Building2, Gem, BriefcaseBusiness, CalendarDays, Clock3, GitPullRequest, KeyRound, type LucideIcon, Puzzle, ShieldCheck, SlidersHorizontal, UserRound, Plug, CalendarPlus } from "lucide-react";
 
 import { useAuth } from "@/components/guards/AuthProvider";
 import { ActionCard } from "@/components/ui/Card";
@@ -17,6 +17,7 @@ export const settingsAreas: Array<{ title: string; description: string; href: st
   // so this Institution Admin area is keyed on the manage permission instead.
   { title: "Institution Settings", description: "Manage the institution's identity, logo and operational locale.", href: "/settings/institution", icon: Building2, permission: "settings.institution.manage" },
   { title: "Modules", description: "Review enabled ERP modules and configuration status.", href: "/settings/modules", icon: Puzzle, permission: "settings.modules.manage" },
+  { title: "Plan", description: "Your plan, employee seats and upgrades.", href: "/settings/plan", icon: Gem, permission: "settings.modules.manage" },
   { title: "Roles & Permissions", description: "Manage institution roles and assigned permissions.", href: "/settings/roles", icon: ShieldCheck, permission: "settings.roles.manage" },
   { title: "Integrations", description: "API keys for other systems and attendance devices, and webhooks that notify them of changes.", href: "/settings/integrations", icon: Plug, permission: "integrations.manage" },
   { title: "Security Overview", description: "Security checks, recent security events and the compliance evidence pack.", href: "/security", icon: ShieldCheck, anyPermissions: ["settings.security.manage", "audit.view"] },

@@ -158,10 +158,12 @@ class InstitutionModuleSerializer(serializers.ModelSerializer):
     depends_on = serializers.SerializerMethodField()
     required_by = serializers.SerializerMethodField()
     can_disable = serializers.SerializerMethodField()
+    in_plan = serializers.SerializerMethodField()
+    upgrade_plan = serializers.SerializerMethodField()
 
     class Meta:
         model = InstitutionModule
-        fields = ("id", "module_code", "is_enabled", "configuration_status", "depends_on", "required_by", "can_disable")
+        fields = ("id", "module_code", "is_enabled", "configuration_status", "depends_on", "required_by", "can_disable", "in_plan", "upgrade_plan")
         read_only_fields = ("id", "module_code", "configuration_status")
 
     def get_depends_on(self, obj) -> list[str]:
@@ -178,6 +180,17 @@ class InstitutionModuleSerializer(serializers.ModelSerializer):
         from apps.institutions.services import ALWAYS_ENABLED_MODULES
 
         return obj.module_code not in ALWAYS_ENABLED_MODULES
+
+    def get_in_plan(self, obj) -> bool:
+        from apps.institutions.plans import module_in_plan
+
+        return module_in_plan(obj.institution, obj.module_code)
+
+    def get_upgrade_plan(self, obj) -> str | None:
+        """The cheapest plan that includes this module, when the current plan does not."""
+        from apps.institutions.plans import cheapest_plan_with, module_in_plan
+
+        return None if module_in_plan(obj.institution, obj.module_code) else cheapest_plan_with(obj.module_code)
 
 
 class InstitutionSettingSerializer(serializers.ModelSerializer):

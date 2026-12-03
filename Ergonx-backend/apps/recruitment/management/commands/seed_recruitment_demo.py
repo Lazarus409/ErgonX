@@ -22,7 +22,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if not settings.DEBUG:
             raise CommandError("seed_recruitment_demo is development-only and refuses to run when DEBUG=False.")
-        institution, _ = Institution.objects.get_or_create(name="ErgonX Recruitment Demo", defaults={"code": "RECDEMO", "country_code": "GH", "default_currency": "GHS"})
+        institution, _ = Institution.objects.get_or_create(name="ErgonX Recruitment Demo", defaults={"code": "RECDEMO", "country_code": "GH", "default_currency": "GHS", "plan": "ENTERPRISE"})
         admin, created = User.objects.get_or_create(email="demo.recruitment@ergonx.local", defaults={"first_name": "Recruitment", "last_name": "Admin"})
         if created:
             admin.set_password(options["password"]); admin.save(update_fields=("password",))

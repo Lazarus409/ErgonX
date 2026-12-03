@@ -265,6 +265,7 @@ class Command(BaseCommand):
         institution, _ = Institution.objects.update_or_create(
             code=DEMO_INSTITUTION_CODE,
             defaults={
+                "plan": "ENTERPRISE",
                 "name": "ErgonX Ghana Payroll Demo",
                 "email": "demo@ergonx.local",
                 "country_code": "GH",

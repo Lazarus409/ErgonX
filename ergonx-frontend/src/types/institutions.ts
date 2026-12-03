@@ -180,6 +180,10 @@ export interface InstitutionModule {
   required_by?: string[];
   /** False for the foundation module (Core HR). */
   can_disable?: boolean;
+  /** False when the organisation's plan does not include the module. */
+  in_plan?: boolean;
+  /** The cheapest plan that includes it, when the current plan does not. */
+  upgrade_plan?: string | null;
 }
 
 export interface InstitutionOnboardingStep {

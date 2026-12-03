@@ -4,8 +4,10 @@ import AssistantPanel from "@/components/assistant/AssistantPanel";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Sidebar from "@/components/layout/Sidebar";
 import TopBar from "@/components/layout/TopBar";
+import ShellBack from "@/components/layout/ShellBack";
 import AuthenticationGate from "@/components/guards/AuthenticationGate";
 import { cx } from "@/lib/cx";
+import AmbientBackdrop from "@/components/layout/AmbientBackdrop";
 import { listMyPreferences } from "@/lib/api/institutions";
 import { applyDisplayPreferences, DISPLAY_PREFERENCE_KEY, normalizeDisplay, rememberDisplayPreferences } from "@/lib/displayPreferences";
 
@@ -81,7 +83,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthenticationGate>
-      <div className="min-h-screen bg-canvas text-ink">
+      <div className="relative isolate min-h-screen bg-canvas text-ink">
+        <AmbientBackdrop />
         <a href="#main-content" className="sr-only z-[400] rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
           Skip to content
         </a>
@@ -95,7 +98,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className={cx("min-h-screen min-w-0 transition-[padding] duration-[220ms] ease-standard", sidebarCollapsed ? "lg:pl-[var(--shell-sidebar-collapsed)]" : "lg:pl-[var(--shell-sidebar-expanded)]")}>
           <TopBar onOpenSidebar={() => setMobileNavigationOpen(true)} />
           <main id="main-content" data-shell-main tabIndex={-1} className="px-4 pb-16 pt-6 outline-none sm:px-6 sm:pt-8 xl:px-10">
-            <div className="mx-auto w-full max-w-[1360px] min-w-0">{children}</div>
+            <div className="mx-auto w-full max-w-[1360px] min-w-0">
+              <ShellBack />
+              {children}
+            </div>
           </main>
         </div>
         <AssistantPanel />

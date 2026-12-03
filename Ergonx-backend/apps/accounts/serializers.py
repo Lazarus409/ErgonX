@@ -16,7 +16,7 @@ import hashlib
 import hmac
 import struct
 import time
-from apps.accounts.models import EmailOTPChallenge, InstitutionAccessRequest, InstitutionAdminInvitation, User, UserMFA
+from apps.accounts.models import DemoRequest, EmailOTPChallenge, InstitutionAccessRequest, InstitutionAdminInvitation, User, UserMFA
 from apps.documents.models import ImageAsset
 from apps.institutions.models import Institution
 from apps.accounts.emails import send_email_mfa_code
@@ -179,10 +179,12 @@ class AuthBootstrapSerializer(serializers.Serializer):
     active_membership = serializers.DictField()
     effective_permissions = serializers.ListField(child=serializers.CharField())
     enabled_modules = serializers.ListField(child=serializers.CharField())
+    # Plan code, name, modules, seat limit and current employee count (apps/institutions/plans.py).
+    plan = serializers.DictField()
     onboarding_ready = serializers.BooleanField()
     onboarding_status = serializers.CharField()
-    # EXECUTIVE → /dashboard, INSIGHTS → /insights, ME → /me (BQ-01).
-    default_landing = serializers.ChoiceField(choices=("EXECUTIVE", "INSIGHTS", "ME"))
+    # EXECUTIVE → /dashboard, INSIGHTS → /insights, HOME → /, ME → /me (BQ-01).
+    default_landing = serializers.ChoiceField(choices=("EXECUTIVE", "INSIGHTS", "HOME", "ME"))
     available_dashboards = serializers.ListField(child=serializers.CharField())
 
 
@@ -387,6 +389,56 @@ class InstitutionAccessRequestApproveSerializer(serializers.Serializer):
 
 class InstitutionAccessRequestDeclineSerializer(serializers.Serializer):
     reason = serializers.CharField(required=False, allow_blank=True, max_length=1000, default="")
+
+
+class DemoRequestCreateSerializer(serializers.ModelSerializer):
+    """Public Request demo form. ``website`` is a honeypot real visitors never see."""
+
+    website = serializers.CharField(required=False, allow_blank=True, write_only=True)
+    interests = serializers.ListField(child=serializers.ChoiceField(choices=DemoRequest.Interest.choices), required=False, default=list, max_length=len(DemoRequest.Interest.choices))
+
+    class Meta:
+        model = DemoRequest
+        fields = ("first_name", "last_name", "email", "job_title", "organization_name", "phone", "employee_count", "country_code", "interests", "message", "website")
+        extra_kwargs = {"message": {"max_length": 2000, "required": False}}
+
+    def validate_email(self, value):
+        return User.objects.normalize_email(value).lower()
+
+    def validate_country_code(self, value):
+        value = value.strip().upper()
+        if len(value) != 2 or not value.isalpha():
+            raise serializers.ValidationError("Use a two-letter country code.")
+        return value
+
+    def validate_interests(self, value):
+        return list(dict.fromkeys(value))
+
+    def validate(self, attrs):
+        labels = {"first_name": "First name", "last_name": "Last name", "job_title": "Job title", "organization_name": "Organisation name", "phone": "Phone number"}
+        for field in (*labels, "message"):
+            if field in attrs:
+                attrs[field] = attrs[field].strip()
+        errors = {field: f"{label} is required." for field, label in labels.items() if not attrs.get(field)}
+        if errors:
+            raise serializers.ValidationError(errors)
+        return attrs
+
+
+class DemoRequestSerializer(serializers.ModelSerializer):
+    handled_by_email = serializers.EmailField(source="handled_by.email", read_only=True, default=None)
+
+    class Meta:
+        model = DemoRequest
+        fields = (
+            "id", "first_name", "last_name", "email", "job_title", "organization_name", "phone", "employee_count",
+            "country_code", "interests", "message", "status", "handled_by_email", "handled_at", "created_at",
+        )
+        read_only_fields = fields
+
+
+class DemoRequestStatusSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=DemoRequest.Status.choices)
 
 
 class AccountProfileSerializer(serializers.ModelSerializer):

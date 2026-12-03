@@ -99,6 +99,30 @@ def send_employee_self_service_invitation(*, recipient_email: str, acceptance_to
     message.send(fail_silently=False)
 
 
+def send_demo_request_notice(*, recipients: list[str], demo_request) -> None:
+    """Tell platform administrators that someone asked to be shown ErgonX."""
+    review_url = f"{settings.FRONTEND_PUBLIC_URL}/platform/demo-requests"
+    name = f"{demo_request.first_name} {demo_request.last_name}"
+    subject = f"New ErgonX demo request: {demo_request.organization_name}"
+    text_body = (
+        f"{name}, {demo_request.job_title} at {demo_request.organization_name}, asked for a demo.\n"
+        f"Email: {demo_request.email}\nPhone: {demo_request.phone}\n\n"
+        f"Follow up from the platform console: {review_url}"
+    )
+    html_body = f"""
+    <div style="font-family:Arial,sans-serif;color:#0f172a;line-height:1.55;max-width:620px">
+      <p style="font-weight:700;letter-spacing:0.12em;color:#0284c7">ERGONX</p>
+      <h1 style="font-size:24px">New demo request</h1>
+      <p><strong>{escape(name)}</strong>, {escape(demo_request.job_title)} at <strong>{escape(demo_request.organization_name)}</strong>, asked for a demo.</p>
+      <p>{escape(demo_request.email)} · {escape(demo_request.phone)}</p>
+      <p><a href="{review_url}" style="display:inline-block;background:#0f172a;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:700">Open demo requests</a></p>
+    </div>
+    """
+    message = EmailMultiAlternatives(subject=subject, body=text_body, from_email=settings.DEFAULT_FROM_EMAIL, to=recipients)
+    message.attach_alternative(html_body, "text/html")
+    message.send(fail_silently=False)
+
+
 def send_institution_access_request_notice(*, recipients: list[str], access_request) -> None:
     """Tell platform administrators that an organization asked for an invitation."""
     review_url = f"{settings.FRONTEND_PUBLIC_URL}/platform"
@@ -122,5 +146,29 @@ def send_institution_access_request_notice(*, recipients: list[str], access_requ
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=recipients,
     )
+    message.attach_alternative(html_body, "text/html")
+    message.send(fail_silently=False)
+
+
+def send_plan_upgrade_request_notice(*, recipients: list[str], institution, requested_by, plan_name: str, note: str = "") -> None:
+    """Tell platform administrators that an organisation asked to move to a bigger plan."""
+    review_url = f"{settings.FRONTEND_PUBLIC_URL}/platform/organizations/{institution.id}"
+    who = requested_by.get_full_name() or requested_by.email
+    subject = f"Plan upgrade request: {institution.name} → {plan_name}"
+    text_body = (
+        f"{who} ({requested_by.email}) asked to move {institution.name} to the {plan_name} plan.\n"
+        + (f"Note: {note}\n" if note else "")
+        + f"\nAssign the plan from the platform console: {review_url}"
+    )
+    html_body = f"""
+    <div style="font-family:Arial,sans-serif;color:#0f172a;line-height:1.55;max-width:620px">
+      <p style="font-weight:700;letter-spacing:0.12em;color:#0284c7">ERGONX</p>
+      <h1 style="font-size:24px">Plan upgrade request</h1>
+      <p><strong>{escape(who)}</strong> ({escape(requested_by.email)}) asked to move <strong>{escape(institution.name)}</strong> to the <strong>{escape(plan_name)}</strong> plan.</p>
+      {f"<p>{escape(note)}</p>" if note else ""}
+      <p><a href="{review_url}" style="display:inline-block;background:#0f172a;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:700">Open organisation</a></p>
+    </div>
+    """
+    message = EmailMultiAlternatives(subject=subject, body=text_body, from_email=settings.DEFAULT_FROM_EMAIL, to=recipients)
     message.attach_alternative(html_body, "text/html")
     message.send(fail_silently=False)

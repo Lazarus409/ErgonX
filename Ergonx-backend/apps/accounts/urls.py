@@ -1,6 +1,6 @@
 from django.urls import path
 
-from apps.accounts.views import AccountProfileView, AuthBootstrapView, InstitutionAccessRequestDecisionView, InstitutionAccessRequestView, InstitutionAdminInvitationAcceptanceView, InstitutionAdminInvitationActionView, InstitutionAdminInvitationView, InvitationAcceptanceView, LoginView, LogoutView, MFASettingsView, SessionListView, SignInActivityView, SessionRevokeOthersView, SessionRevokeView, MeView, PasswordChangeView, PasswordResetConfirmView, PasswordResetRequestView, RefreshView, SelfServiceRegistrationView
+from apps.accounts.views import AccountProfileView, AuthBootstrapView, DemoRequestStatusView, DemoRequestView, InstitutionAccessRequestDecisionView, InstitutionAccessRequestView, InstitutionAdminInvitationAcceptanceView, InstitutionAdminInvitationActionView, InstitutionAdminInvitationView, InvitationAcceptanceView, LoginView, LogoutView, MFASettingsView, SessionListView, SignInActivityView, SessionRevokeOthersView, SessionRevokeView, MeView, PasswordChangeView, PasswordResetConfirmView, PasswordResetRequestView, RefreshView, SelfServiceRegistrationView
 
 urlpatterns = [
     path("login/", LoginView.as_view(), name="login"),
@@ -10,6 +10,8 @@ urlpatterns = [
     path("institution-admin-invitations/<uuid:pk>/<str:action>/", InstitutionAdminInvitationActionView.as_view(), name="institution-admin-invitation-action"),
     path("institution-admin-invitations/<str:token>/", InstitutionAdminInvitationAcceptanceView.as_view(), name="institution-admin-invitation-acceptance"),
     path("institution-access-requests/", InstitutionAccessRequestView.as_view(), name="institution-access-request"),
+    path("demo-requests/", DemoRequestView.as_view(), name="demo-request"),
+    path("demo-requests/<uuid:pk>/status/", DemoRequestStatusView.as_view(), name="demo-request-status"),
     path("institution-access-requests/<uuid:pk>/<str:decision>/", InstitutionAccessRequestDecisionView.as_view(), name="institution-access-request-decision"),
     path("refresh/", RefreshView.as_view(), name="refresh"),
     path("logout/", LogoutView.as_view(), name="logout"),

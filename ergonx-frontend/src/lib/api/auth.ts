@@ -42,6 +42,16 @@ export interface LoginResult {
 export type MFAMethod = "AUTHENTICATOR_APP" | "EMAIL_OTP";
 export interface MFAStatus { enabled: boolean; pending: boolean; method?: MFAMethod | null; secret?: string; otpauth_uri?: string; email_code_sent?: boolean; email?: string; expires_at?: string; }
 
+export interface PlanSummary {
+  code: string;
+  name: string;
+  modules: string[];
+  max_employees: number | null;
+  monthly_price_per_employee: number | null;
+  employee_count: number;
+  updated_at: string | null;
+}
+
 export interface AuthBootstrap {
   user: AuthUser;
   active_institution: {
@@ -64,6 +74,8 @@ export interface AuthBootstrap {
   };
   effective_permissions: string[];
   enabled_modules: string[];
+  /** Absent from backends older than plans. */
+  plan?: PlanSummary;
   onboarding_ready: boolean;
   onboarding_status: string;
   default_landing: string;
@@ -279,6 +291,45 @@ export function approveInstitutionAccessRequest(id: string, expiresInHours: numb
 
 export function declineInstitutionAccessRequest(id: string, reason: string): Promise<{ request: InstitutionAccessRequest }> {
   return apiPost(`/auth/institution-access-requests/${id}/decline/`, { reason });
+}
+
+export type DemoEmployeeCount = "1-24" | "25-75" | "76-150" | "151-300" | "301-500" | "501+";
+export type DemoInterest = "PEOPLE" | "LEAVE_ATTENDANCE" | "PAYROLL" | "ACCOUNTING" | "PROCUREMENT" | "RECRUITMENT" | "PERFORMANCE" | "ASSISTANT";
+
+/** Public Request demo form on the landing page. Separate from an invitation request. */
+export interface DemoRequestPayload {
+  first_name: string;
+  last_name: string;
+  email: string;
+  job_title: string;
+  organization_name: string;
+  phone: string;
+  employee_count: DemoEmployeeCount;
+  country_code: string;
+  interests?: DemoInterest[];
+  message?: string;
+  /** Honeypot: must stay empty. */
+  website?: string;
+}
+
+export interface DemoRequest extends Required<Omit<DemoRequestPayload, "website">> {
+  id: string;
+  status: "NEW" | "CONTACTED" | "CLOSED";
+  handled_by_email: string | null;
+  handled_at: string | null;
+  created_at: string;
+}
+
+export function submitDemoRequest(payload: DemoRequestPayload): Promise<{ received: boolean }> {
+  return apiPost<{ received: boolean }, DemoRequestPayload>("/auth/demo-requests/", payload);
+}
+
+export function listDemoRequests(): Promise<DemoRequest[]> {
+  return apiGet<DemoRequest[]>("/auth/demo-requests/");
+}
+
+export function setDemoRequestStatus(id: string, status: DemoRequest["status"]): Promise<DemoRequest> {
+  return apiPost(`/auth/demo-requests/${id}/status/`, { status });
 }
 
 /** Clears tokens and the selected institution. Purely client-side. */

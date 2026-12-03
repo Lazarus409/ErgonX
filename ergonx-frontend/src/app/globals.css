@@ -145,6 +145,8 @@
   --shell-sidebar-expanded: 16.25rem;
   --shell-sidebar-collapsed: 4.5rem;
   --shell-topbar: 4rem;
+  /* Height of the pinned app chrome, for sticky panels below it. */
+  --shell-chrome: var(--shell-topbar);
 
   color-scheme: light;
 }
@@ -335,8 +337,8 @@
   /* Type scale: size / line-height / weight intent */
   --text-display: 2rem;
   --text-display--line-height: 2.5rem;
-  --text-title: 1.5rem;
-  --text-title--line-height: 2rem;
+  --text-title: 2rem;
+  --text-title--line-height: 2.5rem;
   --text-heading: 1.25rem;
   --text-heading--line-height: 1.75rem;
   --text-card-title: 1rem;
@@ -385,6 +387,19 @@
 @keyframes mark-highlight { 0% { opacity: 0; background-position: 130% 0; } 25% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; background-position: -30% 0; } }
 @keyframes drawer-in-right { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes drawer-in-left { from { transform: translateX(-100%); } to { transform: none; } }
+/* Landing hero: a drifting colour mesh, floating cards and a word-by-word reveal. */
+@keyframes hero-drift-a { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(14%, -10%) scale(1.12); } 66% { transform: translate(-10%, 8%) scale(0.92); } }
+@keyframes hero-drift-b { 0%, 100% { transform: translate(0, 0) scale(1); } 40% { transform: translate(-12%, -8%) scale(1.08); } 75% { transform: translate(8%, 10%) scale(0.95); } }
+@keyframes hero-drift-c { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-18%, 22%) scale(1.15); } }
+@keyframes hero-spin { to { transform: rotate(360deg); } }
+@keyframes hero-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes hero-caret { 50% { opacity: 0; } }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(0.35em); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes hero-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes hero-shine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
+@keyframes slide-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* Landing page: cards settling in. */
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 
 /*
  * Tailwind v4 defaults bare `border`/`divide` to currentColor. ErgonX uses the
@@ -562,3 +577,55 @@ html.dark :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]
   color: var(--ink-strong);
   border-color: var(--line-strong);
 }
+
+/* A page with its own back button hides the shell's generic one (ShellBack.tsx). */
+[data-shell-main]:has([data-back-nav]:not([data-shell-back] *)) [data-shell-back] { display: none; }
+
+/* -------------------------------------------------------------------------- */
+/* Glass surfaces                                                              */
+/* -------------------------------------------------------------------------- */
+/*
+ * Every rounded white surface (cards, panels, tiles, dialogs, menus, secondary
+ * buttons) is frosted glass over the ambient backdrop (AmbientBackdrop.tsx).
+ * Form controls, table cells and round knobs stay solid so text and states
+ * read crisply. Unlayered on purpose so it wins over the bg-surface utility.
+ */
+:root {
+  --glass-fill: rgb(255 255 255 / 0.66);
+  --glass-fill-strong: rgb(255 255 255 / 0.88);
+  --glass-edge: rgb(203 213 225 / 0.6);
+  --glass-blur: 18px;
+}
+.dark {
+  --glass-fill: rgb(14 26 46 / 0.6);
+  --glass-fill-strong: rgb(14 26 46 / 0.88);
+  --glass-edge: rgb(160 190 240 / 0.14);
+}
+.bg-surface[class*="rounded-"]:not([class~="rounded-full"], input, select, textarea, th, td, [data-ui]) {
+  background-color: var(--glass-fill);
+  border-color: var(--glass-edge);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+/* Dialogs, pop-up menus and everything inside a full-screen overlay are solid
+   white (or solid dark): glass over a dimmed page reads as grey. */
+.bg-surface[class*="rounded-"]:is([role="dialog"], [role="menu"], [role="listbox"], [aria-modal="true"], .fixed > *, [role="dialog"] *, [aria-modal="true"] *, .fixed.inset-0 *) {
+  background-color: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Blur makes each glass panel its own layer; lift the one holding focus or an
+   open menu so the menu is not hidden under the next panel (still below the
+   top bar). Only an open menu adds positioning, so absolutely placed children
+   never move just because focus entered the panel. */
+.bg-surface[class*="rounded-"]:is(:focus-within, :has([aria-expanded="true"])) { z-index: 20; }
+.bg-surface[class*="rounded-"]:has([aria-expanded="true"]):not([class~="absolute"], [class~="fixed"], [class~="sticky"]) { position: relative; }
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print {
+  .bg-surface[class*="rounded-"] {
+    background-color: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+

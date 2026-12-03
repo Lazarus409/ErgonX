@@ -32,7 +32,7 @@ def _bootstrap(api_client, user, institution):
 
 @pytest.mark.parametrize(
     ("role_code", "landing"),
-    [("INSTITUTION_ADMIN", "EXECUTIVE"), ("HR_ADMIN", "INSIGHTS"), ("AUDITOR", "INSIGHTS"), ("EMPLOYEE", "ME")],
+    [("INSTITUTION_ADMIN", "EXECUTIVE"), ("DIRECTOR", "EXECUTIVE"), ("HR_ADMIN", "INSIGHTS"), ("FINANCE_MANAGER", "INSIGHTS"), ("AUDITOR", "INSIGHTS"), ("DEPARTMENT_HEAD", "HOME"), ("EMPLOYEE", "ME")],
 )
 def test_landing_follows_effective_permissions(api_client, institution_factory, user_factory, membership_factory, role_code, landing):
     institution = institution_factory()
@@ -54,7 +54,11 @@ def test_auditor_loses_the_executive_dashboard_on_role_sync(institution_factory)
 def test_landing_helper_rules():
     assert default_landing(["dashboard.executive.view", "home.view"]) == "EXECUTIVE"
     assert default_landing(["home.view", "leave.request"]) == "ME"
-    assert default_landing(["home.view", "employee.view"]) == "INSIGHTS"
+    assert default_landing(["home.view", "dashboard.hr.view"]) == "INSIGHTS"
+    # Work beyond self-service but nothing Insights can show: Home, never a refusal.
+    assert default_landing(["home.view", "employee.view"]) == "HOME"
+    # Insights is institution-wide only, so department-scoped members go Home.
+    assert default_landing(["home.view", "dashboard.leave.view", "leave.approve"], "DEPARTMENT") == "HOME"
 
 
 def test_employee_changes_are_audited_with_personal_details_masked(api_client, institution_factory, user_factory, membership_factory):

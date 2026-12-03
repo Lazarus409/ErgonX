@@ -9,7 +9,7 @@ import { BarsChart, DonutChart, donutLegend } from "@/components/charts/Charts";
 import { RankingBars, SegmentedBar } from "@/components/charts/Visuals";
 import { useAuth } from "@/components/guards/AuthProvider";
 import { ButtonLink } from "@/components/ui/Button";
-import { ActionCard, Avatar, Card, MetricCard, SummaryList } from "@/components/ui/Card";
+import { Avatar, Card, MetricCard, SummaryList } from "@/components/ui/Card";
 import { DataTable } from "@/components/ui/DataTable";
 import ErrorState from "@/components/ui/ErrorState";
 import PageHeader from "@/components/ui/PageHeader";
@@ -46,12 +46,6 @@ export default function HRDashboardPage() {
   const currentYear = new Date().getFullYear();
   const hiresThisYear = data?.by_hire_year.find((item) => item.year === currentYear)?.count ?? 0;
   const can = (permission: string) => hasModule(institution?.enabledModules, "HR") && (user?.permissions.includes("*") || user?.permissions.includes(permission));
-  const quickActions = [
-    { href: "/hr/employees", label: "Employees", description: "Records, employment and lifecycle", icon: Users, permission: "employee.view" },
-    { href: "/hr/departments", label: "Departments / Functional Areas", description: "Organization structure", icon: Building2, permission: "organization.view" },
-    { href: "/hr/positions", label: "Positions", description: "Roles and reporting lines", icon: BriefcaseBusiness, permission: "organization.view" },
-    { href: "/hr/locations", label: "Locations", description: "Work sites", icon: MapPin, permission: "organization.view" },
-  ].filter((action) => can(action.permission));
 
   const enabled = (code: string) => hasModule(institution?.enabledModules, code);
   const holds = (permission: string) => Boolean(user?.permissions.includes("*") || user?.permissions.includes(permission));
@@ -112,9 +106,9 @@ export default function HRDashboardPage() {
         </section>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-5">
+      <div className="grid gap-5 lg:grid-cols-5">
         <ChartCard
-          className="xl:col-span-3"
+          className="lg:col-span-3"
           title="Hiring by year"
          
           accent="hr"
@@ -126,14 +120,14 @@ export default function HRDashboardPage() {
         >
           <BarsChart data={hireYears} xKey="year" series={[{ key: "hires", label: "Hires", color: "var(--mod-hr)" }]} height={240} />
         </ChartCard>
-        <Card className="xl:col-span-2" title="Employees by department / functional area" icon={Building2} accent="hr">
+        <Card className="lg:col-span-2" title="Employees by department / functional area" icon={Building2} accent="hr">
           {initial ? <div className="skeleton h-48 rounded-xl" /> : data?.by_department.length ? <RankingBars items={named(data.by_department, "department__name")} color="var(--mod-hr)" /> : <p className="text-support text-ink-muted">No current employment records are available.</p>}
         </Card>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-5">
+      <div className="grid gap-5 lg:grid-cols-5">
         <ChartCard
-          className="xl:col-span-2"
+          className="lg:col-span-2"
           title="Workforce composition"
          
           accent="hr"
@@ -143,19 +137,19 @@ export default function HRDashboardPage() {
           emptyDescription="Employee records will appear here."
           data={{ columns: ["Status", "Employees"], rows: statusData.map((item) => [item.label, item.value]) }}
         >
-          <div className="grid items-center gap-5 sm:grid-cols-[180px_1fr] xl:grid-cols-1 2xl:grid-cols-[180px_1fr]">
+          <div className="grid items-center gap-5 sm:grid-cols-[180px_1fr] lg:grid-cols-1 2xl:grid-cols-[180px_1fr]">
             <DonutChart data={statusData} height={180} centerValue={data ? formatNumber(data.total_employees) : undefined} centerLabel="employees" />
             <SummaryList items={donutLegend(statusData).map((item) => ({ label: <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: item.color }} />{item.label}</span>, value: item.value }))} />
           </div>
         </ChartCard>
-        <Card className="xl:col-span-3" title="Location distribution" icon={MapPin} accent="attendance">
+        <Card className="lg:col-span-3" title="Location distribution" icon={MapPin} accent="attendance">
           {initial ? <div className="skeleton h-48 rounded-xl" /> : data?.by_location.length ? <RankingBars items={named(data.by_location, "location__name")} color="var(--mod-attendance)" /> : <p className="text-support text-ink-muted">No location assignments are available.</p>}
         </Card>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-5">
+      <div className="grid gap-5 lg:grid-cols-5">
         <ChartCard
-          className="xl:col-span-3"
+          className="lg:col-span-3"
           title="Grade distribution"
          
           accent="hr"
@@ -167,7 +161,7 @@ export default function HRDashboardPage() {
         >
           <BarsChart data={grades.map((item) => ({ grade: item.label, count: item.value }))} xKey="grade" series={[{ key: "count", label: "Employees", color: "var(--chart-3)" }]} height={240} />
         </ChartCard>
-        <Card className="xl:col-span-2" title="Employment type" icon={BriefcaseBusiness} accent="hr">
+        <Card className="lg:col-span-2" title="Employment type" icon={BriefcaseBusiness} accent="hr">
           {initial ? <div className="skeleton h-24 rounded-xl" /> : employmentTypes.length ? <SegmentedBar segments={employmentTypes} height="h-3.5" /> : <p className="text-support text-ink-muted">No active employments are available.</p>}
         </Card>
       </div>
@@ -217,12 +211,6 @@ export default function HRDashboardPage() {
           { key: "hired", header: "Hire date", cell: (employee) => formatDate(employee.hire_date), sortValue: (employee) => employee.hire_date },
         ]}
       />
-
-      {quickActions.length > 0 && (
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="HR areas">
-          {quickActions.map((action) => <ActionCard key={action.href} href={action.href} title={action.label} icon={action.icon} accent="hr" />)}
-        </section>
-      )}
     </div>
   );
 }

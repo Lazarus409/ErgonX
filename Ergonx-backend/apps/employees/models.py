@@ -85,6 +85,11 @@ class Employee(AutoCodeMixin, TenantOwnedModel):
 
     def save(self, *args, **kwargs):
         self.employee_number = self.employee_number.strip().upper()
+        if self._state.adding and self.status != self.Status.TERMINATED:
+            # Every creation path (form, import, hire from recruitment) is held to the plan's seats.
+            from apps.institutions.plans import assert_employee_capacity
+
+            assert_employee_capacity(self.institution)
         super().save(*args, **kwargs)
 
     @property

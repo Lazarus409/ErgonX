@@ -37,6 +37,9 @@ from apps.accounts.serializers import (
     InstitutionAdminInvitationCreateSerializer,
     InstitutionAdminInvitationAcceptanceSerializer,
     InstitutionAdminInvitationSerializer,
+    DemoRequestCreateSerializer,
+    DemoRequestSerializer,
+    DemoRequestStatusSerializer,
     InstitutionAccessRequestApproveSerializer,
     InstitutionAccessRequestCreateSerializer,
     InstitutionAccessRequestDeclineSerializer,
@@ -64,11 +67,12 @@ from apps.accounts.security import (
     revoke_refresh_tokens,
 )
 from apps.institutions.services import create_membership, default_landing, effective_permission_codes
+from apps.institutions.plans import plan_summary
 from apps.institutions.models import Institution, InstitutionInvitation, InstitutionMembership, InstitutionModule, Role
-from apps.accounts.models import InstitutionAccessRequest, InstitutionAdminInvitation, User, UserMFA
+from apps.accounts.models import DemoRequest, InstitutionAccessRequest, InstitutionAdminInvitation, User, UserMFA
 from apps.employees.models import Employee
 from apps.documents.models import ImageAsset
-from apps.accounts.emails import send_institution_access_request_notice, send_institution_admin_invitation, send_password_reset
+from apps.accounts.emails import send_demo_request_notice, send_institution_access_request_notice, send_institution_admin_invitation, send_password_reset
 from apps.audit.services import record_audit_event
 from common.scoping import data_scope
 from common.permissions import TenantContextPermission
@@ -514,6 +518,74 @@ class InstitutionAccessRequestView(APIView):
         return Response({"received": True}, status=202)
 
 
+class DemoRequestThrottle(InstitutionAccessRequestThrottle):
+    """Caps anonymous Request demo submissions per client address, at the Get Started rate."""
+
+    scope = "demo_request"
+
+
+class DemoRequestView(APIView):
+    """Public Request demo submission; platform admins list the requests."""
+
+    def get_permissions(self):
+        return [AllowAny()] if self.request.method == "POST" else [IsAuthenticated()]
+
+    def get_throttles(self):
+        return [DemoRequestThrottle()] if self.request.method == "POST" else []
+
+    @extend_schema(responses=DemoRequestSerializer(many=True))
+    def get(self, request):
+        _assert_platform_admin(request)
+        return Response(DemoRequestSerializer(DemoRequest.objects.select_related("handled_by").order_by("-created_at"), many=True).data)
+
+    @extend_schema(request=DemoRequestCreateSerializer, responses={202: OpenApiTypes.OBJECT})
+    def post(self, request):
+        serializer = DemoRequestCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        values = dict(serializer.validated_data)
+        honeypot = values.pop("website", "")
+        # One open request per address; a repeat, like the honeypot, gets the same answer.
+        duplicate = DemoRequest.objects.filter(email=values["email"], status=DemoRequest.Status.NEW).exists()
+        if not honeypot and not duplicate:
+            demo_request = DemoRequest.objects.create(**values)
+            if settings.EMAIL_DELIVERY_ENABLED:
+                recipients = list(
+                    User.objects.filter(is_active=True)
+                    .filter(models.Q(is_platform_admin=True) | models.Q(is_superuser=True))
+                    .values_list("email", flat=True)
+                )
+                if recipients:
+                    try:
+                        send_demo_request_notice(recipients=recipients, demo_request=demo_request)
+                    except (BadHeaderError, OSError, SMTPException):
+                        pass
+        return Response({"received": True}, status=202)
+
+
+class DemoRequestStatusView(APIView):
+    """A platform admin records follow-up on a demo request."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=DemoRequestStatusSerializer, responses=DemoRequestSerializer, operation_id="auth_demo_requests_set_status")
+    def post(self, request, pk):
+        _assert_platform_admin(request)
+        serializer = DemoRequestStatusSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        demo_request = DemoRequest.objects.filter(pk=pk).first()
+        if demo_request is None:
+            return Response({"detail": "Demo request not found."}, status=404)
+        status_value = serializer.validated_data["status"]
+        if demo_request.status != status_value:
+            previous = demo_request.status
+            demo_request.status = status_value
+            demo_request.handled_by = request.user
+            demo_request.handled_at = timezone.now()
+            demo_request.save(update_fields=("status", "handled_by", "handled_at", "updated_at"))
+            record_platform_event(actor=request.user, action="demo_request.status_changed", entity=demo_request, metadata={"email": demo_request.email, "organization_name": demo_request.organization_name, "from": previous, "to": status_value})
+        return Response(DemoRequestSerializer(demo_request).data)
+
+
 class InstitutionAccessRequestDecisionView(APIView):
     """Platform admins approve (issue an invitation) or decline a request."""
 
@@ -765,7 +837,7 @@ class AuthBootstrapView(APIView):
             if code.startswith("dashboard.") and code.endswith(".view")
         ]
         # Landing follows effective permissions, never role titles (BQ-01).
-        landing = default_landing(permission_codes)
+        landing = default_landing(permission_codes, data_scope(request))
         payload = {
             "user": request.user,
             "active_institution": {
@@ -787,6 +859,7 @@ class AuthBootstrapView(APIView):
             },
             "effective_permissions": list(permission_codes),
             "enabled_modules": enabled_modules,
+            "plan": plan_summary(request.institution),
             "onboarding_ready": onboarding_ready,
             "onboarding_status": onboarding.status if onboarding else "NOT_STARTED",
             "default_landing": landing,

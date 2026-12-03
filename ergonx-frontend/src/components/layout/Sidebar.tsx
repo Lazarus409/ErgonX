@@ -122,7 +122,8 @@ export default function Sidebar({ collapsed, onCollapsedChange, mobileOpen = fal
 
       <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 [scrollbar-color:rgb(255_255_255/0.18)_transparent]">
         <ul className="space-y-1">
-          {visibleNavigation.map((item) => {
+          {/* Major modules sit in the top module bar on desktop; the phone drawer keeps them. */}
+          {visibleNavigation.filter((item) => mobile || !item.topBar).map((item) => {
             const childItems = childrenFor(item);
             const groupActive = isActive(item.href) || childItems.some((child) => childActive(item.href, child.href));
             const expanded = toggled[item.href] ?? groupActive;

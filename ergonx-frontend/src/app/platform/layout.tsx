@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { Building2, DatabaseBackup, History, LogOut, MailPlus, Moon, ShieldAlert, Siren, Sun, UserRoundCog, type LucideIcon } from "lucide-react";
+import { Building2, DatabaseBackup, History, LogOut, MailPlus, Moon, Presentation, ShieldAlert, Siren, Sun, UserRoundCog, type LucideIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 
 import Logo from "@/components/brand/Logo";
@@ -11,9 +11,11 @@ import { useAuth } from "@/components/guards/AuthProvider";
 import LoadingState from "@/components/ui/LoadingState";
 import { platformSolid } from "@/components/platform/ui";
 import { cx } from "@/lib/cx";
+import AmbientBackdrop from "@/components/layout/AmbientBackdrop";
 
 const sections: Array<{ label: string; href: string; icon: LucideIcon }> = [
   { label: "Invitations", href: "/platform", icon: MailPlus },
+  { label: "Demo requests", href: "/platform/demo-requests", icon: Presentation },
   { label: "Organizations", href: "/platform/organizations", icon: Building2 },
   { label: "Audit log", href: "/platform/audit", icon: History },
   { label: "Incidents", href: "/platform/incidents", icon: Siren },
@@ -54,7 +56,8 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Super Administrator";
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="relative isolate min-h-screen bg-canvas text-ink">
+      <AmbientBackdrop />
       <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-10 lg:py-7">
         <header className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-[0_12px_35px_rgb(15_23_42/0.04)] sm:px-6">
           <Link href="/platform" className="flex items-center gap-3">

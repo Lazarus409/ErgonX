@@ -23,7 +23,7 @@ synthetic APEX-DEMO users to the command's `--password` value.
 
 Key personas:
 
-- `kwame.mensah@apexenergy.com` — Institution Admin
+- `kwame.mensah@apexenergy.com` — Institution Admin, ErgonxDemo!2026
 - `ama.owusu@apexenergy.com` — HR Admin
 - `abena.asare@apexenergy.com` — Recruitment Officer
 - `yaw.osei@apexenergy.com` — Finance Manager
@@ -56,5 +56,6 @@ Who decides what (Phase 2 rules; the API enforces them):
   settlement.
 - Requisitions are published only after another approver has approved them.
 - Landing after sign-in: Institution Admin and Director open the Executive
-  dashboard, operational roles (HR, Finance, Auditor) open Insights, and
-  employees open Employee Home.
+  dashboard, operational roles (HR, Finance, Auditor) open Insights,
+  department heads open Home (with their team today), and employees open
+  Employee Home.

@@ -44,6 +44,8 @@ export type NavigationChild = {
   module?: ModuleCode;
   /** Exposes a linked workspace when the member has any listed capability. */
   anyPermissions?: readonly string[];
+  /** Column heading in the top module bar's menu. */
+  group?: string;
 };
 
 export type NavigationItem = {
@@ -58,6 +60,8 @@ export type NavigationItem = {
   scopes?: readonly DataScope[];
   /** A personal-workspace destination, shown only with a self-service capability. */
   selfService?: boolean;
+  /** Major modules live in the top module bar on desktop instead of the sidebar. */
+  topBar?: boolean;
   children?: NavigationChild[];
 };
 
@@ -123,6 +127,7 @@ export const navigation: NavigationItem[] = [
     label: "Human Resources",
     href: "/hr",
     icon: Users,
+    topBar: true,
     // Every HR workspace sits in this one menu; each child keeps its own gate.
     anyPermissions: [
       ...moduleWorkspacePermissions.HR,
@@ -142,45 +147,47 @@ export const navigation: NavigationItem[] = [
     ],
     scopes: INSTITUTION_WIDE,
     children: [
-      { label: "HR Dashboard", href: "/hr/dashboard", module: "HR", permission: "dashboard.hr.view" },
-      { label: "Employees", href: "/hr/employees", module: "HR", permission: "employee.view" },
-      { label: "Leave", href: "/leave", module: "LEAVE", anyPermissions: moduleWorkspacePermissions.LEAVE },
-      { label: "Attendance", href: "/attendance", module: "ATTENDANCE", anyPermissions: moduleWorkspacePermissions.ATTENDANCE },
-      { label: "Payroll", href: "/payroll", module: "PAYROLL", anyPermissions: moduleWorkspacePermissions.PAYROLL },
-      { label: "Recruitment", href: "/recruitment", module: "RECRUITMENT", anyPermissions: moduleWorkspacePermissions.RECRUITMENT },
-      { label: "Organization", href: "/hr/organization", module: "HR", anyPermissions: ["organization.view", "organization.create", "organization.update"] },
-      { label: "Performance", href: "/performance", module: "HR", anyPermissions: ["performance.view", "performance.manage"] },
-      { label: "Talent & Succession", href: "/talent", module: "HR", anyPermissions: ["talent.view", "talent.manage"] },
-      { label: "Training", href: "/training", module: "HR", anyPermissions: ["training.view", "training.manage"] },
-      { label: "Document Checklist", href: "/hr/documents", module: "HR", permission: "document_requirement.view" },
-      { label: "Onboarding Checklists", href: "/hr/lifecycle-checklists", module: "HR", permission: "employment.view" },
-      { label: "Policies", href: "/policies", module: "HR", anyPermissions: ["policy.view", "policy.manage"] },
-      { label: "Complaints", href: "/complaints", module: "HR", anyPermissions: ["complaint.view", "complaint.manage"] },
+      { label: "HR Dashboard", href: "/hr/dashboard", module: "HR", permission: "dashboard.hr.view", group: "People" },
+      { label: "Employees", href: "/hr/employees", module: "HR", permission: "employee.view", group: "People" },
+      { label: "Leave", href: "/leave", module: "LEAVE", anyPermissions: moduleWorkspacePermissions.LEAVE, group: "Time & pay" },
+      { label: "Attendance", href: "/attendance", module: "ATTENDANCE", anyPermissions: moduleWorkspacePermissions.ATTENDANCE, group: "Time & pay" },
+      { label: "Payroll", href: "/payroll", module: "PAYROLL", anyPermissions: moduleWorkspacePermissions.PAYROLL, group: "Time & pay" },
+      { label: "Recruitment", href: "/recruitment", module: "RECRUITMENT", anyPermissions: moduleWorkspacePermissions.RECRUITMENT, group: "Talent" },
+      { label: "Organization", href: "/hr/organization", module: "HR", anyPermissions: ["organization.view", "organization.create", "organization.update"], group: "People" },
+      { label: "Performance", href: "/performance", module: "HR", anyPermissions: ["performance.view", "performance.manage"], group: "Talent" },
+      { label: "Talent & Succession", href: "/talent", module: "HR", anyPermissions: ["talent.view", "talent.manage"], group: "Talent" },
+      { label: "Training", href: "/training", module: "HR", anyPermissions: ["training.view", "training.manage"], group: "Talent" },
+      { label: "Document Checklist", href: "/hr/documents", module: "HR", permission: "document_requirement.view", group: "People" },
+      { label: "Onboarding Checklists", href: "/hr/lifecycle-checklists", module: "HR", permission: "employment.view", group: "People" },
+      { label: "Policies", href: "/policies", module: "HR", anyPermissions: ["policy.view", "policy.manage"], group: "Workplace" },
+      { label: "Complaints", href: "/complaints", module: "HR", anyPermissions: ["complaint.view", "complaint.manage"], group: "Workplace" },
     ],
   },
   {
     label: "Accounting",
     href: "/accounting",
     icon: Wallet,
+    topBar: true,
     module: "ACCOUNTING",
     anyPermissions: moduleWorkspacePermissions.ACCOUNTING,
     scopes: INSTITUTION_WIDE,
     children: [
-      { label: "Accounting Dashboard", href: "/accounting/dashboard", permission: "dashboard.finance.view" },
-      { label: "General Ledger", href: "/accounting/journals", permission: "journal.view" },
-      { label: "Accounts Payable", href: "/accounting/payables", permission: "vendor_bill.view" },
-      { label: "Accounts Receivable", href: "/accounting/receivables", permission: "invoice.view" },
-      { label: "Bank Reconciliation", href: "/accounting/banking", permission: "bank_account.view" },
-      { label: "Payments & Receipts", href: "/accounting/banking/cash", permission: "payment.view" },
-      { label: "Budgets", href: "/accounting/budgets", permission: "budget.view" },
-      { label: "Expenses", href: "/accounting/expenses", permission: "expense.view" },
-      { label: "Financial Reports", href: "/accounting/reports", permission: "financial_report.view" },
+      { label: "Accounting Dashboard", href: "/accounting/dashboard", permission: "dashboard.finance.view", group: "Overview" },
+      { label: "General Ledger", href: "/accounting/journals", permission: "journal.view", group: "Ledger & bank" },
+      { label: "Accounts Payable", href: "/accounting/payables", permission: "vendor_bill.view", group: "Payables & receivables" },
+      { label: "Accounts Receivable", href: "/accounting/receivables", permission: "invoice.view", group: "Payables & receivables" },
+      { label: "Bank Reconciliation", href: "/accounting/banking", permission: "bank_account.view", group: "Ledger & bank" },
+      { label: "Payments & Receipts", href: "/accounting/banking/cash", permission: "payment.view", group: "Ledger & bank" },
+      { label: "Budgets", href: "/accounting/budgets", permission: "budget.view", group: "Overview" },
+      { label: "Expenses", href: "/accounting/expenses", permission: "expense.view", group: "Payables & receivables" },
+      { label: "Financial Reports", href: "/accounting/reports", permission: "financial_report.view", group: "Overview" },
     ],
   },
   {
     label: "Procurement",
     href: "/procurement",
     icon: ShoppingCart,
+    topBar: true,
     module: "PROCUREMENT",
     anyPermissions: moduleWorkspacePermissions.PROCUREMENT,
     scopes: INSTITUTION_WIDE,

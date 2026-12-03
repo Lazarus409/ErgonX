@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 
-from apps.accounts.models import InstitutionAccessRequest, InstitutionAdminInvitation, User
+from apps.accounts.models import DemoRequest, InstitutionAccessRequest, InstitutionAdminInvitation, User
 
 
 @admin.register(User)
@@ -52,3 +52,11 @@ class InstitutionAccessRequestAdmin(admin.ModelAdmin):
     list_filter = ("status",)
     search_fields = ("institution_name", "contact_name", "email")
     readonly_fields = ("reviewed_by", "reviewed_at", "invitation", "created_at", "updated_at")
+
+
+@admin.register(DemoRequest)
+class DemoRequestAdmin(admin.ModelAdmin):
+    list_display = ("organization_name", "first_name", "last_name", "email", "employee_count", "status", "created_at")
+    list_filter = ("status", "employee_count")
+    search_fields = ("organization_name", "first_name", "last_name", "email")
+    readonly_fields = ("handled_by", "handled_at", "created_at", "updated_at")

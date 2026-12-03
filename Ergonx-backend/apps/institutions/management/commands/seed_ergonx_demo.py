@@ -432,6 +432,7 @@ class Command(BaseCommand):
         institution, _ = Institution.objects.update_or_create(
             code=DEMO_INSTITUTION_CODE,
             defaults={
+                "plan": "ENTERPRISE",
                 "name": DEMO_INSTITUTION_NAME,
                 "email": DEMO_ADMIN_EMAIL,
                 "phone": "+233 30 254 1100",

@@ -507,3 +507,70 @@ class InstitutionDataExportView(APIView):
     @extend_schema(responses={(200, "application/zip"): OpenApiTypes.BINARY})
     def get(self, request):
         return _export_response(request.institution, request.user, request)
+
+
+class InstitutionPlanView(APIView):
+    """The organisation's plan, seat usage, the plans on offer, and a way to ask for an upgrade."""
+
+    permission_classes = [TenantContextPermission, TenantRBACPermission]
+    required_module = None
+
+    def get_required_permission(self):
+        return "settings.modules.manage" if self.request.method == "POST" else "institution.view"
+
+    @staticmethod
+    def _pending_request(institution):
+        from apps.audit.models import AuditLog
+
+        events = AuditLog.objects.filter(institution=institution, action="platform.institution.plan_upgrade_requested")
+        if institution.plan_updated_at:
+            events = events.filter(created_at__gt=institution.plan_updated_at)
+        event = events.order_by("-created_at").first()
+        if event is None:
+            return None
+        return {"plan": (event.metadata or {}).get("plan"), "requested_at": event.created_at}
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        from apps.institutions.plans import plan_catalogue, plan_summary
+
+        return Response({
+            "current": plan_summary(request.institution),
+            "catalogue": plan_catalogue(),
+            "pending_request": self._pending_request(request.institution),
+        })
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
+    def post(self, request):
+        import logging
+
+        from django.contrib.auth import get_user_model
+        from django.db.models import Q
+
+        from apps.accounts.emails import send_plan_upgrade_request_notice
+        from apps.institutions.plans import PLAN_DEFINITIONS, PLAN_ORDER
+
+        institution = request.institution
+        plan = str(request.data.get("plan", "")).upper()
+        if plan not in PLAN_DEFINITIONS or PLAN_ORDER.index(plan) <= PLAN_ORDER.index(institution.plan):
+            return Response({"detail": "Choose a plan above your current one.", "code": "invalid_plan"}, status=400)
+        note = str(request.data.get("note", ""))[:1000]
+        record_audit_event(
+            actor=request.user, institution=institution, entity=institution,
+            action="platform.institution.plan_upgrade_requested",
+            metadata={"plan": plan, "from": institution.plan, "note": note},
+        )
+        recipients = list(
+            get_user_model().objects.filter(is_active=True)
+            .filter(Q(is_platform_admin=True) | Q(is_superuser=True))
+            .values_list("email", flat=True)
+        )
+        if recipients:
+            try:
+                send_plan_upgrade_request_notice(
+                    recipients=recipients, institution=institution, requested_by=request.user,
+                    plan_name=PLAN_DEFINITIONS[plan]["name"], note=note,
+                )
+            except Exception:  # The request is recorded either way; mail is best effort.
+                logging.getLogger(__name__).exception("Plan upgrade notice could not be sent.")
+        return Response({"pending_request": self._pending_request(institution)}, status=201)

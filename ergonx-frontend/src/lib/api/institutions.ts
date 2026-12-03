@@ -8,6 +8,7 @@
  * grants access.
  */
 
+import type { PlanSummary } from "./auth";
 import { apiDownload, apiGet, apiGetList, apiPatch, apiPost, apiPut, setInstitutionId } from "./client";
 import type {
   CurrentInstitutionContext,
@@ -133,6 +134,22 @@ export function listInstitutionModules(): Promise<PaginatedData<InstitutionModul
 
 export function updateInstitutionModule(id: string, is_enabled: boolean): Promise<InstitutionModule> {
   return apiPatch<InstitutionModule, { is_enabled: boolean }>(`/institutions/modules/${id}/`, { is_enabled });
+}
+
+export interface InstitutionPlanState {
+  current: PlanSummary;
+  catalogue: { currency: string; yearly_discount_percent: number; plans: Array<Omit<PlanSummary, "employee_count" | "updated_at">> };
+  pending_request: { plan: string; requested_at: string } | null;
+}
+
+/** The organisation's plan, seat usage, and any upgrade it has asked for. */
+export function getInstitutionPlan(): Promise<InstitutionPlanState> {
+  return apiGet<InstitutionPlanState>("/institutions/plan/");
+}
+
+/** Ask the platform team to move the organisation to a bigger plan. */
+export function requestPlanUpgrade(plan: string, note = ""): Promise<Pick<InstitutionPlanState, "pending_request">> {
+  return apiPost<Pick<InstitutionPlanState, "pending_request">, { plan: string; note: string }>("/institutions/plan/", { plan, note });
 }
 
 export function getInstitutionOnboarding(): Promise<InstitutionOnboarding> {

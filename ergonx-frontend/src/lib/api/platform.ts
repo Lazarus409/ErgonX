@@ -24,6 +24,9 @@ export interface PlatformInstitution {
   last_sign_in_at: string | null;
   onboarding_status: OnboardingStatus;
   primary_admin: { name: string; email: string } | null;
+  /** STARTER, GROWTH or ENTERPRISE. */
+  plan: string;
+  plan_updated_at: string | null;
 }
 
 export interface PlatformAuditEvent {
@@ -44,6 +47,9 @@ export interface PlatformInstitutionDetail extends PlatformInstitution {
   timezone: string;
   default_currency: string;
   suspension_reason: string;
+  plan_summary: { code: string; name: string; max_employees: number | null; employee_count: number };
+  /** The organisation's latest upgrade request since its plan last changed. */
+  pending_plan_request: { plan: string; requested_at: string } | null;
   modules: Array<{ code: string; name: string; enabled: boolean }>;
   administrators: Array<{ name: string; email: string; status: MembershipStatus; last_login: string | null; mfa_enabled: boolean }>;
   members_by_status: Record<MembershipStatus, number>;
@@ -83,6 +89,11 @@ export function suspendInstitution(id: string, reason: string): Promise<Platform
   return apiPost<PlatformInstitutionDetail, { reason: string }>(`/platform/institutions/${id}/suspend/`, { reason });
 }
 
+/** Assign a plan; a downgrade switches off modules the new plan does not include. */
+export function changeInstitutionPlan(id: string, plan: string): Promise<PlatformInstitutionDetail> {
+  return apiPost<PlatformInstitutionDetail, { plan: string }>(`/platform/institutions/${id}/plan/`, { plan });
+}
+
 export function reactivateInstitution(id: string): Promise<PlatformInstitutionDetail> {
   return apiPost<PlatformInstitutionDetail>(`/platform/institutions/${id}/reactivate/`, {});
 }
@@ -99,6 +110,8 @@ export function listAuditEvents(params: { page?: number; q?: string; action?: st
 const ACTION_LABELS: Record<string, string> = {
   "platform.institution.created": "Organization created",
   "platform.institution.suspended": "Organization suspended",
+  "platform.institution.plan_changed": "Plan changed",
+  "platform.institution.plan_upgrade_requested": "Plan upgrade requested",
   "platform.institution.reactivated": "Organization reactivated",
   "platform.invitation.created": "Invitation created",
   "platform.invitation.revoked": "Invitation revoked",

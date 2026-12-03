@@ -32,7 +32,7 @@ export default function InlineSearch({ className }: { className?: string }) {
         placeholder="Search"
         aria-label="Search"
         autoComplete="off"
-        className="!h-full !min-h-0 min-w-0 flex-1 !border-0 !bg-transparent !p-0 text-sm text-ink-strong !shadow-none !outline-none placeholder:text-ink-subtle [&::-webkit-search-cancel-button]:hidden"
+        className="h-full! min-h-0! min-w-0 flex-1 border-0! bg-transparent! p-0! text-sm text-ink-strong shadow-none! outline-none! placeholder:text-ink-subtle [&::-webkit-search-cancel-button]:hidden"
       />
     </form>
   );

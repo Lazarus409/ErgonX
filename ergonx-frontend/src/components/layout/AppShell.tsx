@@ -85,7 +85,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <AuthenticationGate>
       <div className="relative isolate min-h-screen bg-canvas text-ink">
         <AmbientBackdrop />
-        <a href="#main-content" className="sr-only z-[400] rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        <a href="#main-content" className="sr-only z-400 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
           Skip to content
         </a>
         <Sidebar
@@ -95,10 +95,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           onMobileClose={() => setMobileNavigationOpen(false)}
         />
 
-        <div className={cx("min-h-screen min-w-0 transition-[padding] duration-[220ms] ease-standard", sidebarCollapsed ? "lg:pl-[var(--shell-sidebar-collapsed)]" : "lg:pl-[var(--shell-sidebar-expanded)]")}>
+        <div className={cx("min-h-screen min-w-0 transition-[padding] duration-220 ease-standard", sidebarCollapsed ? "lg:pl-(--shell-sidebar-collapsed)" : "lg:pl-(--shell-sidebar-expanded)")}>
           <TopBar onOpenSidebar={() => setMobileNavigationOpen(true)} />
           <main id="main-content" data-shell-main tabIndex={-1} className="px-4 pb-16 pt-6 outline-none sm:px-6 sm:pt-8 xl:px-10">
-            <div className="mx-auto w-full max-w-[1360px] min-w-0">
+            <div className="mx-auto w-full max-w-340 min-w-0">
               <ShellBack />
               {children}
             </div>

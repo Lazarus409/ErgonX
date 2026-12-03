@@ -125,9 +125,9 @@ function Sky() {
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-10">
       <div className="absolute inset-0 bg-[linear-gradient(180deg,#c9dcff_0%,#e3edff_38%,#f4f7ff_72%,var(--canvas)_100%)] dark:bg-[linear-gradient(180deg,#0d2456_0%,#0b192c_55%,var(--canvas)_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgb(37_99_235/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(37_99_235/0.06)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(60%_50%_at_50%_35%,black,transparent)]" />
-      <Cloud className="-left-24 bottom-24 h-64 w-[26rem] sm:-left-16" />
-      <Cloud className="-right-28 top-[38%] h-72 w-[28rem] sm:-right-20" flip />
+      <div className="absolute inset-0 bg-[linear-gradient(rgb(37_99_235/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(37_99_235/0.06)_1px,transparent_1px)] bg-size-[56px_56px] mask-[radial-gradient(60%_50%_at_50%_35%,black,transparent)]" />
+      <Cloud className="-left-24 bottom-24 h-64 w-104 sm:-left-16" />
+      <Cloud className="-right-28 top-[38%] h-72 w-md sm:-right-20" flip />
       {CONFETTI.map((piece, index) => (
         <span
           key={index}
@@ -202,7 +202,7 @@ function PlanCard({ plan, cycle, index }: { plan: PlanInfo; cycle: BillingCycle;
             </span>
           )}
         </div>
-        <p className="mt-2 min-h-[2.75rem] text-sm leading-relaxed text-ink-muted">{plan.tagline}</p>
+        <p className="mt-2 min-h-11 text-sm leading-relaxed text-ink-muted">{plan.tagline}</p>
 
         <div className="mt-6 border-t border-line-soft pt-6 dark:border-line">
           {price === null ? (
@@ -283,7 +283,7 @@ function Comparison() {
         <Eyebrow>Compare</Eyebrow>
         <h2 id="compare-title" className={sectionTitle}>What each plan <Accent>unlocks.</Accent></h2>
         <div className="mt-10 overflow-x-auto rounded-2xl ring-1 ring-line dark:ring-line">
-          <table className="w-full min-w-[36rem] border-collapse text-sm">
+          <table className="w-full min-w-xl border-collapse text-sm">
             <thead>
               <tr className="bg-surface-muted dark:bg-white/5">
                 <th scope="col" className="px-5 py-4 text-left font-semibold text-ink-muted">Module</th>

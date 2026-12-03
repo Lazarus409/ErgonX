@@ -442,7 +442,7 @@ export default function LeavePoliciesPage() {
         </div>
 
         <div className="hidden overflow-x-auto md:block">
-          <table className="w-full min-w-[1000px]">
+          <table className="w-full min-w-250">
             <thead>
               <tr className="border-b border-line bg-surface-muted text-left">
                 <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">

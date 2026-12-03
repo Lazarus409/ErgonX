@@ -77,7 +77,7 @@ export default function Sidebar({ collapsed, onCollapsedChange, mobileOpen = fal
   // In the mobile drawer the sidebar is always rendered expanded.
   const renderPanel = (compact: boolean, mobile: boolean) => (
     <div className="flex h-full flex-col">
-      <div className={cx("flex h-20 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-white/[0.08]", compact ? "justify-center px-0" : "pl-6 pr-3")}>
+      <div className={cx("flex h-20 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-white/8", compact ? "justify-center px-0" : "pl-6 pr-3")}>
         <Link
           href="/"
           onClick={(event) => {
@@ -102,7 +102,7 @@ export default function Sidebar({ collapsed, onCollapsedChange, mobileOpen = fal
           <button
             type="button"
             onClick={() => onCollapsedChange(!compact)}
-            className="shrink-0 rounded-xl p-2 text-white/65 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-sky"
+            className="shrink-0 rounded-xl p-2 text-white/65 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-sky"
             aria-label="Collapse sidebar"
             title="Collapse sidebar"
           >
@@ -111,7 +111,7 @@ export default function Sidebar({ collapsed, onCollapsedChange, mobileOpen = fal
         ) : null}
       </div>
 
-      <div className={cx("shrink-0 border-b border-white/[0.08]", compact ? "p-3" : "p-3")}>
+      <div className={cx("shrink-0 border-b border-white/8", compact ? "p-3" : "p-3")}>
         <InstitutionPanel
           compact={compact}
           name={institution?.name ?? "No active institution"}
@@ -157,7 +157,7 @@ export default function Sidebar({ collapsed, onCollapsedChange, mobileOpen = fal
                               aria-current={active ? "page" : undefined}
                               className={cx(
                                 "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
-                                active ? "bg-primary text-white shadow-elevation-1" : "text-white/70 hover:bg-white/[0.06] hover:text-white",
+                                active ? "bg-primary text-white shadow-elevation-1" : "text-white/70 hover:bg-white/6 hover:text-white",
                               )}
                             >
                               <span className="truncate">{child.label}</span>
@@ -174,7 +174,7 @@ export default function Sidebar({ collapsed, onCollapsedChange, mobileOpen = fal
         </ul>
 
         {visibleSelfService.length > 0 && (
-          <div className="mt-5 border-t border-white/[0.08] pt-4">
+          <div className="mt-5 border-t border-white/8 pt-4">
             {compact ? (
               <>
                 <div className="mx-auto mb-3 h-px w-8 bg-white/10" aria-hidden="true" />
@@ -225,7 +225,7 @@ export default function Sidebar({ collapsed, onCollapsedChange, mobileOpen = fal
                                 aria-current={active ? "page" : undefined}
                                 className={cx(
                                   "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
-                                  active ? "bg-primary text-white shadow-elevation-1" : "text-white/70 hover:bg-white/[0.06] hover:text-white",
+                                  active ? "bg-primary text-white shadow-elevation-1" : "text-white/70 hover:bg-white/6 hover:text-white",
                                 )}
                               >
                                 <span className="truncate">{page.label}</span>
@@ -252,8 +252,8 @@ export default function Sidebar({ collapsed, onCollapsedChange, mobileOpen = fal
       <aside
         data-shell-chrome
         className={cx(
-          "fixed inset-y-0 left-0 z-40 hidden bg-sidebar bg-[linear-gradient(180deg,var(--sidebar)_0%,var(--sidebar-deep)_100%)] text-white shadow-[inset_-1px_0_0_rgb(255_255_255/0.04)] transition-[width] duration-[220ms] ease-standard lg:block",
-          collapsed ? "w-[var(--shell-sidebar-collapsed)]" : "w-[var(--shell-sidebar-expanded)]",
+          "fixed inset-y-0 left-0 z-40 hidden bg-sidebar bg-[linear-gradient(180deg,var(--sidebar)_0%,var(--sidebar-deep)_100%)] text-white shadow-[inset_-1px_0_0_rgb(255_255_255/0.04)] transition-[width] duration-220 ease-standard lg:block",
+          collapsed ? "w-(--shell-sidebar-collapsed)" : "w-(--shell-sidebar-expanded)",
         )}
       >
         {renderPanel(collapsed, false)}
@@ -285,7 +285,7 @@ function NavRow({ item, active, groupActive, compact, section = false, onNavigat
   const sectionLabel = section && !compact;
   const filled = active || (compact && groupActive);
   return (
-    <div className={cx("group/nav relative flex items-center rounded-lg transition-colors duration-150", filled ? "bg-primary shadow-elevation-1" : !sectionLabel && "hover:bg-white/[0.06]", sectionLabel && "mt-3")}>
+    <div className={cx("group/nav relative flex items-center rounded-lg transition-colors duration-150", filled ? "bg-primary shadow-elevation-1" : !sectionLabel && "hover:bg-white/6", sectionLabel && "mt-3")}>
       <Link
         href={item.href}
         onClick={onNavigate}
@@ -299,7 +299,7 @@ function NavRow({ item, active, groupActive, compact, section = false, onNavigat
             : cx("text-sm font-medium", filled ? "text-white" : "text-white/75 group-hover/nav:text-white"),
         )}
       >
-        {!sectionLabel && <Icon className={cx("h-[1.125rem] w-[1.125rem] shrink-0", filled ? "text-white" : "text-white/65 group-hover/nav:text-white")} aria-hidden="true" />}
+        {!sectionLabel && <Icon className={cx("h-4.5 w-4.5 shrink-0", filled ? "text-white" : "text-white/65 group-hover/nav:text-white")} aria-hidden="true" />}
         {!compact && <span className="truncate">{item.label}</span>}
       </Link>
       {expander}
@@ -320,7 +320,7 @@ function NavRow({ item, active, groupActive, compact, section = false, onNavigat
 function InstitutionPanel({ compact, name, code, logoSrc }: { compact: boolean; name: string; code?: string | null; logoSrc: string | null }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "E";
   return (
-    <div className={cx("flex items-center border border-white/10 bg-white/[0.05]", compact ? "justify-center rounded-lg p-1.5" : "gap-3 rounded-lg px-3 py-2.5")} title={compact ? name : undefined}>
+    <div className={cx("flex items-center border border-white/10 bg-white/5", compact ? "justify-center rounded-lg p-1.5" : "gap-3 rounded-lg px-3 py-2.5")} title={compact ? name : undefined}>
       {logoSrc ? (
         <span className={cx("flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5", compact ? "h-9 w-9" : "h-10 w-10")} aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}

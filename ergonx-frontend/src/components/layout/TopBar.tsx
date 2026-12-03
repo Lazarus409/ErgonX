@@ -205,14 +205,14 @@ export default function TopBar({ onOpenSidebar }: TopBarProps) {
   const crumb = context.page ? context.section : "Home";
 
   return (
-    <header data-shell-chrome className="sticky top-0 z-30 h-[var(--shell-topbar)] border-b border-line-soft bg-surface/95 shadow-[0_2px_12px_-6px_rgb(15_35_69/0.12)] backdrop-blur-xl supports-[backdrop-filter]:bg-surface/85">
+    <header data-shell-chrome className="sticky top-0 z-30 h-(--shell-topbar) border-b border-line-soft bg-surface/95 shadow-[0_2px_12px_-6px_rgb(15_35_69/0.12)] backdrop-blur-xl supports-backdrop-filter:bg-surface/85">
       <div className="relative flex h-full items-center gap-2 px-4 sm:gap-3 sm:px-6 xl:px-8">
         <button type="button" onClick={onOpenSidebar} className={cx(iconButton, "lg:hidden")} aria-label="Open navigation">
-          <Menu className="h-[18px] w-[18px]" />
+          <Menu className="h-4.5 w-4.5" />
         </button>
 
         {/* Context identity: tenant + current area */}
-        <div className="min-w-0 shrink leading-tight lg:hidden xl:block xl:max-w-[13rem] 2xl:w-64 2xl:max-w-none">
+        <div className="min-w-0 shrink leading-tight lg:hidden xl:block xl:max-w-52 2xl:w-64 2xl:max-w-none">
           <p className="truncate text-caption font-medium text-primary-ink" title={institution?.name ?? undefined}>{crumb}</p>
           <p className="truncate text-[1.5rem] font-bold leading-8 tracking-tight text-headline">{pageTitle}</p>
         </div>
@@ -222,7 +222,7 @@ export default function TopBar({ onOpenSidebar }: TopBarProps) {
         <InlineSearch className="hidden w-52 shrink-0 md:block lg:hidden xl:block xl:w-56 2xl:w-72" />
         <div className="flex-1" />
         <button type="button" onClick={() => router.push("/search")} className={cx(iconButton, "md:hidden lg:inline-flex xl:hidden")} aria-label="Search">
-          <Search className="h-[18px] w-[18px]" />
+          <Search className="h-4.5 w-4.5" />
         </button>
 
         {user?.readOnly && (
@@ -279,7 +279,7 @@ export default function TopBar({ onOpenSidebar }: TopBarProps) {
                 <span className="rounded-full bg-primary-soft px-2 py-0.5 text-caption font-bold text-primary-ink tabular-nums">{unreadNotificationCount} new</span>
               </div>
 
-              <div className="max-h-[22rem] divide-y divide-line-soft overflow-y-auto">
+              <div className="max-h-88 divide-y divide-line-soft overflow-y-auto">
                 {notificationsLoading && (
                   <div className="space-y-3 p-4" role="status" aria-label="Loading notifications">
                     {[0, 1, 2].map((index) => <div key={index} className="space-y-1.5"><span className="skeleton block h-3.5 w-3/5 rounded" /><span className="skeleton block h-3 w-4/5 rounded" /></div>)}

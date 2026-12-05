@@ -1,8 +1,8 @@
-import { ArrowRight, Banknote, BookOpenCheck, Building2, Landmark, Smartphone, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { AdaptiveLogo } from "@/components/brand/Logo";
 import { cx } from "@/lib/cx";
-import { Accent, Eyebrow, sectionTitle, type Icon } from "./shared";
+import { Accent, Eyebrow, sectionTitle } from "./shared";
 
 /*
  * A Ghanaian payslip taken apart: every line says where it came from or where
@@ -11,14 +11,14 @@ import { Accent, Eyebrow, sectionTitle, type Icon } from "./shared";
  * files). The employee and amounts are sample data.
  */
 
-type Line = { label: string; note?: string; amount: string; kind: "earning" | "deduction" | "net"; to: { icon: Icon; text: string; tone: string } };
+type Line = { label: string; note?: string; amount: string; kind: "earning" | "deduction" | "net"; to: { text: string; tone: string } };
 
 const LINES: Line[] = [
-  { label: "Basic salary", amount: "4,200.00", kind: "earning", to: { icon: Users, text: "From the salary structure", tone: "text-mod-hr bg-mod-hr-soft" } },
-  { label: "Transport allowance", amount: "300.00", kind: "earning", to: { icon: Users, text: "From compensation", tone: "text-mod-hr bg-mod-hr-soft" } },
-  { label: "SSNIT", note: "5.5% of basic", amount: "−231.00", kind: "deduction", to: { icon: Building2, text: "Pension schedule · Tier 1 and Tier 2", tone: "text-mod-leave bg-mod-leave-soft" } },
-  { label: "PAYE", note: "Resident rates", amount: "−665.75", kind: "deduction", to: { icon: Landmark, text: "PAYE schedule for the GRA return", tone: "text-mod-audit bg-mod-audit-soft" } },
-  { label: "Net pay", amount: "3,603.25", kind: "net", to: { icon: Smartphone, text: "Bank or MoMo bulk-pay file", tone: "text-mod-payroll bg-mod-payroll-soft" } },
+  { label: "Basic salary", amount: "4,200.00", kind: "earning", to: { text: "From the salary structure", tone: "text-mod-hr bg-mod-hr-soft" } },
+  { label: "Transport allowance", amount: "300.00", kind: "earning", to: { text: "From compensation", tone: "text-mod-hr bg-mod-hr-soft" } },
+  { label: "SSNIT", note: "5.5% of basic", amount: "−231.00", kind: "deduction", to: { text: "Pension schedule · Tier 1 and Tier 2", tone: "text-mod-leave bg-mod-leave-soft" } },
+  { label: "PAYE", note: "Resident rates", amount: "−665.75", kind: "deduction", to: { text: "PAYE schedule for the GRA return", tone: "text-mod-audit bg-mod-audit-soft" } },
+  { label: "Net pay", amount: "3,603.25", kind: "net", to: { text: "Bank or MoMo bulk-pay file", tone: "text-mod-payroll bg-mod-payroll-soft" } },
 ];
 
 export default function Payslip() {
@@ -46,7 +46,6 @@ export default function Payslip() {
 
             <ol className="divide-y divide-line-soft px-5 sm:px-7">
               {LINES.map(({ label, note, amount, kind, to }) => {
-                const Glyph = to.icon;
                 return (
                   <li key={label} className={cx("grid items-center gap-x-4 gap-y-2 py-4 sm:grid-cols-[minmax(0,13rem)_auto_minmax(0,1fr)]", kind === "net" && "-mx-5 bg-primary-soft/50 px-5 sm:-mx-7 sm:px-7")}>
                     <div className="flex items-baseline justify-between gap-4 sm:contents">
@@ -61,8 +60,8 @@ export default function Payslip() {
                     <p className="flex min-w-0 items-center gap-2 sm:justify-end">
                       <span aria-hidden="true" className="hidden h-px flex-1 border-t border-dashed border-line-strong sm:block" />
                       <ArrowRight className="hidden h-3.5 w-3.5 shrink-0 text-ink-subtle sm:block" aria-hidden="true" />
-                      <span className={cx("inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold", to.tone)}>
-                        <Glyph className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{to.text}</span>
+                      <span className={cx("inline-flex min-w-0 items-center rounded-full px-2.5 py-1 text-caption font-semibold", to.tone)}>
+                        <span className="truncate">{to.text}</span>
                       </span>
                     </p>
                   </li>
@@ -80,19 +79,15 @@ export default function Payslip() {
 
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
             {[
-              [BookOpenCheck, "Posts itself", "The approved run becomes a balanced journal: salaries, PAYE payable, SSNIT payable and net pay."],
-              [Banknote, "Pays out", "Bank transfer and MoMo bulk-pay files, one row per employee paid that way."],
-              [Landmark, "Files the returns", "Pension and PAYE schedules from the finalised run, never from today's salaries."],
-            ].map(([Glyph, title, body]) => {
-              const G = Glyph as Icon;
-              return (
-                <li key={title as string} className="rounded-[20px] border border-line bg-surface p-5">
-                  <G className="h-5 w-5 text-primary" aria-hidden="true" />
-                  <p className="mt-3 text-sm font-bold text-ink-strong">{title as string}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-muted">{body as string}</p>
-                </li>
-              );
-            })}
+              ["Posts itself", "The approved run becomes a balanced journal: salaries, PAYE payable, SSNIT payable and net pay."],
+              ["Pays out", "Bank transfer and MoMo bulk-pay files, one row per employee paid that way."],
+              ["Files the returns", "Pension and PAYE schedules from the finalised run, never from today's salaries."],
+            ].map(([title, body]) => (
+              <li key={title} className="rounded-[20px] border border-line bg-surface p-5">
+                <p className="text-sm font-bold text-ink-strong">{title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-muted">{body}</p>
+              </li>
+            ))}
           </ul>
         </div>
       </div>

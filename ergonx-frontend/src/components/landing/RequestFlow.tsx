@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BookOpenCheck, Check, Pause, Play, Receipt, ShieldCheck, UserCheck, Wallet } from "lucide-react";
+import { BookOpenCheck, Check, Receipt, ShieldCheck, UserCheck, Wallet } from "lucide-react";
 
 import { cx } from "@/lib/cx";
 import { Accent, Eyebrow, sectionTitle, type Icon } from "./shared";
@@ -10,8 +10,8 @@ import { Accent, Eyebrow, sectionTitle, type Icon } from "./shared";
  * One expense claim travelling the real approval chain: claimant → department
  * head → Finance review → settlement → ledger. A glowing dot moves between the
  * stops, each stop lights up as it is reached and the card below explains the
- * step. Plays by default whenever it is on screen; clicking a stop or Pause
- * stops it.
+ * step. Plays whenever it is on screen; clicking a stop shows that step and
+ * playback resumes from there after a short rest.
  */
 
 type Stop = { icon: Icon; label: string; who: string; detail: string; chip: string };
@@ -31,6 +31,9 @@ export default function RequestFlow() {
   const [playing, setPlaying] = useState(true);
   const [visible, setVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const resume = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(resume.current), []);
 
   useEffect(() => {
     const node = ref.current;
@@ -88,7 +91,12 @@ export default function RequestFlow() {
                 <li key={label} className="flex h-16 items-center gap-4 md:h-auto md:w-28 md:flex-col md:gap-3 md:text-center">
                   <button
                     type="button"
-                    onClick={() => { setStep(i); setPlaying(false); }}
+                    onClick={() => {
+                      setStep(i);
+                      setPlaying(false);
+                      window.clearTimeout(resume.current);
+                      resume.current = window.setTimeout(() => setPlaying(true), STEP_MS * 3);
+                    }}
                     aria-label={`${label}${state === "done" ? ", done" : state === "active" ? ", current step" : ""}`}
                     aria-current={state === "active" ? "step" : undefined}
                     className={cx(
@@ -117,14 +125,6 @@ export default function RequestFlow() {
             <p className="mt-1.5 text-base leading-relaxed text-ink-strong">{current.detail}</p>
           </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setPlaying((p) => !p)}
-            className="inline-flex h-9 shrink-0 items-center gap-2 self-start rounded-full border border-line bg-surface px-4 text-support font-semibold text-ink-strong hover:border-line-strong sm:self-center"
-          >
-            {playing ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
-            {playing ? "Pause" : "Play"}
-          </button>
         </div>
       </div>
     </section>

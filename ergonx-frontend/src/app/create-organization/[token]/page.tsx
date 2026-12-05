@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 
 import AuthShell from "@/components/brand/AuthShell";
 import { useAuth } from "@/components/guards/AuthProvider";
@@ -87,7 +87,6 @@ export default function CreateOrganizationPage() {
       <Link href="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-primary-ink hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to sign in</Link>
       <h1 className="mt-10 text-[2.75rem] font-bold leading-[1.05] tracking-tight text-ink-strong">Get your ErgonX account</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink-muted">Create your organization to set up access for your team.</p>
-      <p className="mt-6 inline-flex items-center gap-2 text-caption text-ink-subtle"><Lock className="h-3.5 w-3.5" aria-hidden="true" />Encrypted connection · invitation-only sign-up</p>
     </div>
   );
 

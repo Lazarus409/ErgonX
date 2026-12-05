@@ -79,7 +79,6 @@ export default function GetStartedPage() {
       <Link href="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-primary-ink hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to sign in</Link>
       <h1 className="mt-10 text-[2.75rem] font-bold leading-[1.05] tracking-tight text-ink-strong">Get your ErgonX account</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink-muted">Create your organization to set up access for your team.</p>
-      <p className="mt-8 border-t border-line pt-6 text-support text-ink-muted">Joining an organization already on ErgonX? Ask its administrator or HR team to invite you, then use the link in the email.</p>
     </div>
   );
 

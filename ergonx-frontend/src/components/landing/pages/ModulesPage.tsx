@@ -473,7 +473,7 @@ function TurnOn() {
         <div>
           <Eyebrow>Start small</Eyebrow>
           <h2 id="turn-on-title" className={sectionTitle}>Turn on <Accent>what you need.</Accent></h2>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-ink-muted">Start with HR and leave, and add payroll or accounting later. Every module is included, free.</p>
+          <p className="mt-5 max-w-md text-base leading-relaxed text-ink-muted">Start with HR and leave, and add payroll or accounting later. Your plan decides which modules are included.</p>
         </div>
         <ul className="space-y-3">
           {rules.map(([subject, rule]) => (

@@ -260,7 +260,7 @@ export default function GovernancePage() {
             </ul>
           </Block>
 
-          <Block id="organisations" eyebrow="Who gets in" title={<>Every organisation <Accent>is reviewed first.</Accent></>} lead="ErgonX is free, but not open. Each organisation requests an invitation, an ErgonX administrator reviews it, and only then does its administrator receive a single-use link to set up.">
+          <Block id="organisations" eyebrow="Who gets in" title={<>Every organisation <Accent>is reviewed first.</Accent></>} lead="ErgonX is not open sign-up. Each organisation requests an invitation, an ErgonX administrator reviews it, and only then does its administrator receive a single-use link to set up.">
             <ol className="grid gap-3 sm:grid-cols-3">
               {[
                 [Building2, "Request", "Tell us about your institution and who will administer it."],

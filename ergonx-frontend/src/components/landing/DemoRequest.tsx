@@ -136,7 +136,7 @@ export function DemoRequestDialog({ open, onClose, presetRef }: { open: boolean;
             {[
               "We get in touch to agree a time that suits you.",
               "A live walkthrough with your questions, built around the modules you chose.",
-              "When you're ready, request an invitation to set up your organisation. It's free.",
+              "When you're ready, choose a plan and request an invitation to set up your organisation.",
             ].map((step, index) => (
               <li key={step} className="flex gap-3 text-support text-ink-muted">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-bold text-primary-ink">{index + 1}</span>

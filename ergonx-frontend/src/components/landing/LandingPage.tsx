@@ -44,7 +44,8 @@ import { Accent, Eyebrow, sectionTitle, type Icon } from "./shared";
  * the waist of the mark. The hero is midnight navy like the app shell, the
  * accent colour is the mark's cyan-to-blue, and the proof is local: SSNIT,
  * PAYE, GH₵, MoMo and the Data Protection Act, 2012. There are no ratings,
- * borrowed logos or prices: ErgonX is free and invitation-only. Names and
+ * borrowed logos: ErgonX is sold on three paid plans (see /pricing) and is
+ * invitation-only. Names and
  * figures in the illustrations are sample data.
  *
  * The page follows BambooHR's shape (a module picker that feeds the demo
@@ -56,7 +57,7 @@ import { Accent, Eyebrow, sectionTitle, type Icon } from "./shared";
 /* Hero: "Work, accounted for.", a module picker and real screens              */
 /* -------------------------------------------------------------------------- */
 
-const PROOF = ["Made for all institutions", "SSNIT & PAYE built in", "Pays to bank or MoMo", "Free · invitation only"];
+const PROOF = ["Made for all institutions", "SSNIT & PAYE built in", "Pays to bank or MoMo", "Plans from Starter to Enterprise"];
 
 /** Staggered entrance for the hero copy; skipped for visitors who ask for less motion. */
 const rise = "motion-safe:animate-[hero-rise_900ms_cubic-bezier(0.2,0.8,0.2,1)_both]";
@@ -358,8 +359,8 @@ function Governance() {
             ))}
           </ul>
           <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-[20px] bg-white/[0.06] px-6 py-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] ring-1 ring-inset ring-white/12 backdrop-blur-xl sm:flex-row sm:items-center">
-            <p className="flex items-center gap-3 text-sm font-semibold"><ShieldCheck className="h-5 w-5 text-accent-aqua" aria-hidden="true" />Free. No plans, no seats to count, no card. Every organisation is reviewed before it starts.</p>
-            <Link href="/get-started" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-brand-navy hover:bg-white/90">Request an invitation<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+            <p className="flex items-center gap-3 text-sm font-semibold"><ShieldCheck className="h-5 w-5 text-accent-aqua" aria-hidden="true" />Starter, Growth and Enterprise plans, priced per employee. Every organisation is reviewed before it starts.</p>
+            <Link href="/pricing" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-brand-navy hover:bg-white/90">See plans<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
           </div>
           <MoreLink href="/governance" onDark className="mt-8">How ErgonX keeps control</MoreLink>
         </div>
@@ -373,7 +374,7 @@ function Governance() {
 /* -------------------------------------------------------------------------- */
 
 const FAQS: Array<[string, string]> = [
-  ["Is ErgonX really free?", "Yes. There are no plans, seats or billing. Request an invitation and, once approved, your whole organisation can use it."],
+  ["How much does ErgonX cost?", "ErgonX has three paid plans, Starter, Growth and Enterprise, priced per employee with monthly or yearly billing. There is no free plan. See the pricing page for details, or ask for a demo first."],
   ["Why do I need an invitation?", "Every new organisation is reviewed by an ErgonX administrator before it is set up. It keeps payroll and personal data out of the wrong hands."],
   ["How do my staff join?", "Your administrator or HR team invites them from ErgonX. Each person gets a secure single-use link to create their password."],
   ["Can we use only some modules?", "Yes. Turn on the modules you need, such as HR and leave, and add payroll or accounting later."],

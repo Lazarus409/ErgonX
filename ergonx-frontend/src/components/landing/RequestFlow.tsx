@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { BookOpenCheck, Check, Pause, Play, Receipt, ShieldCheck, UserCheck, Wallet } from "lucide-react";
 
 import { cx } from "@/lib/cx";
-import { Accent, Eyebrow, prefersReducedMotion, sectionTitle, type Icon } from "./shared";
+import { Accent, Eyebrow, sectionTitle, type Icon } from "./shared";
 
 /*
  * One expense claim travelling the real approval chain: claimant → department
  * head → Finance review → settlement → ledger. A glowing dot moves between the
  * stops, each stop lights up as it is reached and the card below explains the
- * step. Runs only while on screen; with reduced motion it waits for clicks.
+ * step. Plays by default whenever it is on screen; clicking a stop or Pause
+ * stops it.
  */
 
 type Stop = { icon: Icon; label: string; who: string; detail: string; chip: string };
@@ -32,12 +33,11 @@ export default function RequestFlow() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const id = window.setTimeout(() => { if (prefersReducedMotion()) setPlaying(false); }, 0);
     const node = ref.current;
-    if (!node) return () => window.clearTimeout(id);
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.35 });
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.15 });
     observer.observe(node);
-    return () => { window.clearTimeout(id); observer.disconnect(); };
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
